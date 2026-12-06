@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generator Planów i Dyżurów | TeachCrate</title>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+    --navy: #0B192C; --navy-light: #1A365D; --gold: #F5B041; --gold-dark: #D68910;
+    --parchment: #FDFBF7; --text: #2C3E50; --border: #E2E8F0; --card-bg: #FFFFFF;
+}
+*{box-sizing:border-box;font-family:'Nunito',sans-serif}
+body{margin:0;padding:20px;background:var(--parchment);color:var(--text);font-size:15px;background-image:radial-gradient(#f0e6d2 1px, transparent 1px);background-size:20px 20px}
+.wrap{max-width:1200px;margin:0 auto}
+
+/* HEADER */
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px;background:#fff;padding:16px 24px;border-radius:16px;border:1px solid var(--border);box-shadow:0 4px 12px rgba(11,25,44,.05)}
+h1{font-size:1.4rem;margin:0;display:flex;align-items:center;gap:8px;color:var(--navy);font-weight:900}
+.tc-logo{color:var(--navy);font-weight:900;letter-spacing:-.5px}
+.tc-gold{color:var(--gold)}
+.btn-back{text-decoration:none;color:var(--navy);font-weight:800;font-size:.9rem;background:#F1F5F9;padding:8px 16px;border-radius:8px;transition:0.2s;border:1px solid var(--border)}
+.btn-back:hover{background:#E2E8F0}
+.btn-help{background:#FFFBEB;color:var(--gold-dark);border:2px solid var(--gold);padding:8px 16px;border-radius:8px;font-weight:800;cursor:pointer;font-size:.9rem;transition:0.2s}
+.btn-help:hover{background:var(--gold);color:var(--navy)}
+.lang-switch{display:flex;gap:4px;background:#F1F5F9;padding:4px;border-radius:8px;border:1px solid var(--border)}
+.lang-btn{border:0;background:transparent;padding:6px 12px;border-radius:6px;font-size:.85rem;cursor:pointer;font-weight:800;color:#64748b}
+.lang-btn.active{background:#fff;color:var(--navy);box-shadow:0 2px 4px rgba(0,0,0,.1)}
+
+/* 3 KARTY WYBORU (MNIEJSZE) */
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;margin-bottom:24px}
+.choice-card{background:#fff;border-radius:12px;padding:16px 20px;text-align:center;cursor:pointer;transition:transform 0.2s, box-shadow 0.2s;box-shadow:0 4px 8px rgba(11,25,44,.05);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden}
+.choice-card:hover{transform:translateY(-3px);box-shadow:0 8px 16px rgba(11,25,44,0.1)}
+.choice-card h3{margin:10px 0 6px;font-size:1.1rem;font-weight:900;color:var(--navy)}
+.choice-card p{margin:0 0 16px;font-size:.85rem;line-height:1.4;font-weight:600;color:#64748b;flex-grow:1}
+
+/* Kolory pasków na górze kart */
+.card-stripe{position:absolute;top:0;left:0;width:100%;height:4px}
+.stripe-navy{background:var(--navy)}
+.stripe-gold{background:var(--gold)}
+.stripe-gray{background:#94a3b8}
+
+.choice-icon{width:48px;height:48px;margin-bottom:6px}
+.btn-action{background:transparent;border:2px solid var(--navy);padding:8px 14px;border-radius:6px;font-weight:900;font-size:.85rem;cursor:pointer;transition:0.1s;width:100%;color:var(--navy)}
+.btn-action:hover{background:#F8FAFC}
+.btn-action.gold-btn{border-color:var(--gold);color:var(--gold-dark)}
+.btn-action.gold-btn:hover{background:#FFFBEB}
+.btn-action.gray-btn{border-color:#64748b;color:#334155}
+.btn-action.gray-btn:hover{background:#F1F5F9}
+
+/* CARDS & TABS */
+.card{background:var(--card-bg);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 6px 12px rgba(11,25,44,.05);border:1px solid var(--border)}
+.card h2{font-size:1rem;margin:0 0 16px;color:var(--navy);font-weight:900;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--gold);padding-bottom:8px;display:inline-block}
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:2px solid var(--border);flex-wrap:wrap}
+.tab{padding:12px 20px;cursor:pointer;border:0;background:transparent;color:#64748b;font-size:.95rem;border-radius:12px 12px 0 0;border-bottom:3px solid transparent;margin-bottom:-2px;font-weight:800}
+.tab:hover{background:#F8FAFC;color:var(--navy)}
+.tab.active{background:#fff;color:var(--navy);border-bottom-color:var(--gold);box-shadow:0 -2px 5px rgba(0,0,0,.05)}
+.panel{display:none}
+.panel.active{display:block}
+
+/* FORMS */
+label{font-size:.85rem;color:var(--navy);display:block;margin-bottom:4px;font-weight:800}
+input,select,textarea{padding:10px 12px;border:2px solid var(--border);border-radius:10px;font-size:.95rem;font-family:inherit;width:100%;background:#F8FAFC;font-weight:600;transition:0.2s}
+input:focus,select:focus{outline:0;border-color:var(--gold);background:#fff}
+button.sec{background:#E2E8F0;color:var(--navy);box-shadow:0 4px 0 #CBD5E1;border:0;padding:10px 18px;border-radius:10px;font-weight:900;cursor:pointer}
+button.sec:active{box-shadow:0 0 0 #CBD5E1}
+button.add{background:#FEF3C7;color:#92400E;box-shadow:0 4px 0 #FDE68A;border:0;padding:10px 18px;border-radius:10px;font-weight:900;cursor:pointer}
+button.add:active{box-shadow:0 0 0 #FDE68A}
+button.del{background:#FEE2E2;color:#B91C1C;box-shadow:0 4px 0 #FCA5A5;padding:6px 12px;font-size:.8rem;border:0;border-radius:8px;font-weight:900;cursor:pointer}
+button.del:active{box-shadow:0 0 0 #FCA5A5}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;align-items:end;margin-bottom:16px;padding:16px;background:#F8FAFC;border:2px dashed var(--border);border-radius:12px}
+.form .field{display:flex;flex-direction:column}
+.form .field.full{grid-column:1/-1}
+.form .field.actions{justify-content:flex-end}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:#F8FAFC;border:2px solid var(--border);border-radius:12px;padding:12px 16px}
+.item-header{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:10px}
+.item-header input{font-weight:900;font-size:1rem;color:var(--navy);background:transparent;border:0;border-bottom:2px solid transparent}
+.item-header input:focus{border-bottom-color:var(--gold);background:#fff;padding:4px}
+.list-empty{color:#94a3b8;font-size:.9rem;text-align:center;padding:30px;background:#F8FAFC;border-radius:12px;border:2px dashed var(--border);font-weight:700}
+.hint{font-size:.85rem;color:var(--navy);margin:0 0 12px;line-height:1.5;background:#FFFBEB;padding:12px 16px;border-radius:8px;border-left:4px solid var(--gold);font-weight:600}
+
+/* LOG & STATS */
+.log{background:var(--navy);color:#E2E8F0;font-family:ui-monospace,monospace;font-size:.85rem;padding:16px;border-radius:12px;max-height:250px;overflow-y:auto;white-space:pre-wrap;line-height:1.6}
+.log .ok{color:#4ade80}.log .warn{color:#fbbf24}.log .err{color:#f87171}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.stat{background:#F8FAFC;border:1px solid var(--border);padding:10px 16px;border-radius:8px;font-size:.9rem;font-weight:700;color:var(--navy)}
+.stat b{color:var(--gold-dark);font-size:1.1rem;margin-left:4px}
+
+/* DOWNLOADS */
+.dl-section{margin-bottom:20px;padding:20px;background:#F8FAFC;border:2px solid var(--border);border-radius:12px}
+.dl-section-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.dl-section-head h3{margin:0;font-size:1.1rem;color:var(--navy);font-weight:900}
+.dl-section-head .badge{background:var(--navy);color:#fff;padding:4px 10px;border-radius:20px;font-size:.8rem;font-weight:800}
+.dl-row{display:flex;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap;border-top:1px dashed var(--border)}
+.dl-row:first-of-type{border-top:0}
+.dl-row-label{font-size:.9rem;font-weight:800;color:var(--navy);min-width:180px;flex-shrink:0}
+.dl-row select{width:auto;min-width:200px;padding:8px 12px}
+.dl-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#fff;border:2px solid var(--navy);color:var(--navy);border-radius:8px;font-size:.85rem;cursor:pointer;text-decoration:none;font-weight:900;transition:0.1s}
+.dl-btn:hover{background:#F1F5F9}
+.dl-btn.highlight{background:var(--navy);color:#fff}
+.dl-btn.highlight:hover{background:var(--navy-light)}
+.dl-btn.pdf{background:#FEF2F2;color:#B91C1C;border-color:#B91C1C}
+.dl-btn.pdf:hover{background:#FEE2E2}
+
+/* PREVIEW */
+.tt-wrap{background:#fff;border-radius:12px;padding:20px;overflow-x:auto}
+.tt-wrap .page{margin-bottom:24px}
+.tt-wrap h1{font-size:1.4rem;margin:0 0 8px;color:var(--navy);font-weight:900}
+.tt-wrap .meta{color:#64748b;margin-bottom:16px;font-size:.9rem;font-weight:600}
+.tt-wrap table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tt-wrap th{background:#F1F5F9;padding:10px;text-align:center;font-weight:800;color:var(--navy);border:1px solid var(--border)}
+.tt-wrap td{border:1px solid var(--border);padding:6px;vertical-align:top}
+.tt-wrap .period{background:#F8FAFC;text-align:center;padding:10px;font-weight:800;color:var(--navy);width:80px}
+.tt-wrap .period-time{display:block;font-size:.75rem;color:#64748b;font-weight:600;margin-top:4px}
+.tt-wrap .lesson{background:#FFFBEB;border-left:4px solid var(--gold);border-radius:6px;padding:8px}
+.tt-wrap .lesson .subject{font-weight:900;color:var(--navy);font-size:.9rem;line-height:1.2}
+.tt-wrap .lesson .info{color:var(--navy);font-size:.8rem;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.tt-wrap .lesson .cls{background:var(--navy);color:#fff;padding:2px 6px;border-radius:4px;font-weight:800;font-size:.75rem}
+.tt-wrap .lesson .room{display:inline-block;background:#fff;color:var(--navy);padding:2px 6px;border-radius:4px;font-size:.75rem;margin-top:4px;font-weight:800;border:1px solid var(--border)}
+.tt-wrap .duty{background:#F0FDF4;border-left:4px solid #22C55E;border-radius:6px;padding:8px;margin-bottom:4px}
+.tt-wrap .duty .point{font-weight:900;color:#166534;font-size:.85rem}
+.tt-wrap .duty .teachers{color:#14532D;font-size:.8rem;margin-top:2px;font-weight:700}
+.tt-wrap .empty{background:#F8FAFC}
+.tt-wrap .out-of-range{background:#F8FAFC;opacity:.3;text-align:center;color:#cbd5e1}
+
+/* MODAL (INSTRUKCJA) */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(11,25,44,0.7);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal-overlay.active{display:flex}
+.modal-box{background:#fff;border-radius:16px;max-width:650px;width:100%;padding:30px;box-shadow:0 10px 30px rgba(0,0,0,0.2);position:relative;max-height:90vh;overflow-y:auto;border-top:6px solid var(--gold)}
+.modal-close{position:absolute;top:15px;right:20px;background:none;border:0;font-size:1.5rem;cursor:pointer;color:#64748b}
+.modal-box h2{color:var(--navy);font-size:1.5rem;margin:0 0 20px;font-weight:900;border-bottom:2px solid var(--border);padding-bottom:10px;display:inline-block}
+.step{margin-bottom:20px;display:flex;gap:15px}
+.step-num{background:var(--navy);color:var(--gold);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0;font-size:1.1rem}
+.step-content h4{margin:0 0 5px;color:var(--navy);font-size:1.05rem;font-weight:800}
+.step-content p{margin:0;color:#475569;font-size:.9rem;line-height:1.5;font-weight:600}
+
+@media print{.tt-wrap{padding:0}.tt-wrap .page{page-break-after:always}.tt-wrap .page:last-child{page-break-after:auto}body{background:#fff;padding:0;margin:0;background-image:none}.top-bar,.card,.choice-grid,.tabs{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <div style="display:flex;align-items:center;gap:20px">
+        <a href="index.html" class="btn-back" data-i18n="btnBack">← Wróć</a>
+        <h1><span class="tc-logo">Teach<span class="tc-gold">Crate</span></span> <span data-i18n="appTitle" style="font-size:1.2rem;color:#64748b;font-weight:700;border-left:2px solid #E2E8F0;padding-left:20px;margin-left:10px">Generator Planów</span></h1>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px">
+        <button class="btn-help" onclick="toggleModal(true)">❓ <span data-i18n="btnHelp">Instrukcja</span></button>
+        <div class="lang-switch">
+          <button class="lang-btn active" id="lang-pl" onclick="setLang('pl')">PL</button>
+          <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
+        </div>
+    </div>
+  </div>
+
+  <!-- 3 KARTY WYBORU -->
+  <div class="choice-grid">
+      <!-- KARTA 1 -->
+      <div class="choice-card">
+          <div class="card-stripe stripe-navy"></div>
+          <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="#0B192C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <h3 data-i18n="card1Title">Mam plan z systemu</h3>
+          <p data-i18n="card1Desc">Mam już ułożony plan lekcji w Librusie, aSc lub innym programie (plik XML/CSV). Chcę tylko wygenerować do niego dyżury.</p>
+          <button class="btn-action" onclick="document.getElementById('file-xml').click()" data-i18n="card1Btn">Wybierz plik XML/CSV</button>
+          <input type="file" id="file-xml" accept=".xml,.csv" style="display:none" onchange="importXMLFile(event)">
+      </div>
+
+      <!-- KARTA 2 -->
+      <div class="choice-card">
+          <div class="card-stripe stripe-gold"></div>
+          <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="#D68910" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="16" y2="17"></line>
+              <line x1="8" y1="9" x2="10" y2="9"></line>
+          </svg>
+          <h3 data-i18n="card2Title">Użyję szablonu Excel</h3>
+          <p data-i18n="card2Desc">Nie mam planu w systemie. Pobiorę pusty szablon, wpiszę dane w 3 zakładkach i wgram z powrotem. System ułoży wszystko od zera.</p>
+          <div style="display:flex;gap:10px;width:100%">
+            <button class="btn-action gold-btn" onclick="downloadMasterTemplate()" data-i18n="card2Btn1">Pobierz szablon</button>
+            <button class="btn-action gold-btn" onclick="document.getElementById('file-excel').click()" data-i18n="card2Btn2">Wgraj Excel</button>
+            <input type="file" id="file-excel" accept=".xlsx,.xls" style="display:none" onchange="importExcelFile(event)">
+          </div>
+      </div>
+
+      <!-- KARTA 3 -->
+      <div class="choice-card">
+          <div class="card-stripe stripe-gray"></div>
+          <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <h3 data-i18n="card3Title">Wpiszę ręcznie</h3>
+          <p data-i18n="card3Desc">Nie mam plików. Chcę po prostu wpisać nauczycieli, przydziały i dyżury w prostych formularzach. System ułoży wszystko od zera.</p>
+          <button class="btn-action gray-btn" onclick="document.querySelector('[data-tab=teachers]').click(); window.scrollTo(0, 400);" data-i18n="card3Btn">Przejdź do formularzy</button>
+      </div>
+  </div>
+
+<nav class="tabs">
+  <button type="button" class="tab active" data-tab="frames" onclick="switchTab('frames')" data-i18n="tabFrames">1. Ramy</button>
+  <button type="button" class="tab" data-tab="teachers" onclick="switchTab('teachers')" data-i18n="tabTeachers">2. Nauczyciele</button>
+  <button type="button" class="tab" data-tab="assign" onclick="switchTab('assign')" data-i18n="tabAssign">3. Przydziały</button>
+  <button type="button" class="tab" data-tab="duties" onclick="switchTab('duties')" data-i18n="tabDuties">4. Dyżury</button>
+  <button type="button" class="tab" data-tab="run" onclick="switchTab('run')" data-i18n="tabRun">5. Generuj</button>
+</nav>
+
+<!-- PANEL 1: RAMY -->
+<section class="panel active" id="p-frames">
+  <div class="card">
+    <h2 data-i18n="frameModeTitle">Tryb ram</h2>
+    <div class="row">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;width:auto">
+        <input type="radio" name="framemode" value="uniform" checked onchange="setFrameMode('uniform')"> <span data-i18n="frameUniform">Wszystkie dni takie same</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;width:auto">
+        <input type="radio" name="framemode" value="per-day" onchange="setFrameMode('per-day')"> <span data-i18n="framePerDay">Osobno dla każdego dnia</span>
+      </label>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <div><label data-i18n="lblDays">Liczba dni tygodnia</label><input type="number" id="cfg-days" min="1" max="7" style="width:100px" onchange="setDays(+this.value)"></div>
+    </div>
+  </div>
+  <div id="uniform-editor" class="card">
+    <h2 data-i18n="frameUniformTitle">Dzwonki — wspólne dla wszystkich dni</h2>
+    <div class="row">
+      <div><label data-i18n="lblStart">Start 1. lekcji</label><input type="text" id="uniform-start" placeholder="08:00" style="width:100px" onchange="updStart('uniform', this.value)"></div>
+    </div>
+    <table style="margin-top:12px;width:100%;border-collapse:collapse;font-size:.85rem">
+      <thead><tr><th style="padding:8px;border-bottom:2px solid var(--border);text-align:left" data-i18n="thLesson">Lekcja</th><th style="padding:8px;border-bottom:2px solid var(--border);text-align:left" data-i18n="thStart">Start</th><th style="padding:8px;border-bottom:2px solid var(--border);text-align:left" data-i18n="thDuration">Długość (min)</th><th style="padding:8px;border-bottom:2px solid var(--border);text-align:left" data-i18n="thBreak">Przerwa po (min)</th></tr></thead>
+      <tbody id="tb-uniform"></tbody>
+    </table>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="sec sm" onclick="addPeriod('uniform')" data-i18n="btnAddLesson">+ Dodaj lekcję</button>
+      <button type="button" class="sec sm" onclick="removePeriod('uniform')" data-i18n="btnRemoveLesson">– Usuń ostatnią</button>
+    </div>
+  </div>
+  <div id="perday-editor" style="display:none">
+    <div class="card">
+      <h2 data-i18n="framePerDayTitle">Dzwonki — osobno dla każdego dnia</h2>
+      <div id="day-tabs" style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap"></div>
+      <div class="row">
+        <div><label data-i18n="lblStart">Start 1. lekcji</label><input type="text" id="perday-start" placeholder="08:00" style="width:100px" onchange="updStart('perday', this.value)"></div>
+        <button type="button" class="sec sm" onclick="copyDayToAll()" data-i18n="btnCopyDay">Kopiuj do wszystkich</button>
+      </div>
+      <table style="margin-top:12px;width:100%;border-collapse:collapse;font-size:.85rem">
+        <thead><tr><th style="padding:8px;border-bottom:2px solid var(--border);text-align:left" data-i18n="thLesson">Lekcja</th><th style="padding:8px;border-bottom:2px solid var(--border);text-align:left" data-i18n="thStart">Start</th><th style="padding:8px;border-bottom:2px solid var(--border);text-align:left" data-i18n="thDuration">Długość (min)</th><th style="padding:8px;border-bottom:2px solid var(--border);text-align:left" data-i18n="thBreak">Przerwa po (min)</th></tr></thead>
+        <tbody id="tb-perday"></tbody>
+      </table>
+      <div class="row" style="margin-top:16px">
+        <button type="button" class="sec sm" onclick="addPeriod('perday')" data-i18n="btnAddLesson">+ Dodaj lekcję</button>
+        <button type="button" class="sec sm" onclick="removePeriod('perday')" data-i18n="btnRemoveLesson">– Usuń ostatnią</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PANEL 2: NAUCZYCIELE -->
+<section class="panel" id="p-teachers">
+  <div class="card">
+    <h2 data-i18n="tAddTitle">Dodaj nauczyciela ręcznie</h2>
+    <div class="form">
+      <div class="field"><label data-i18n="lblName">Imię i nazwisko</label><input type="text" id="t-name" placeholder="np. Jan Kowalski" onkeydown="if(event.key==='Enter')addTeacher()"></div>
+      <div class="field actions"><button type="button" class="add" onclick="addTeacher()" data-i18n="btnAddTeacher">+ Dodaj</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2><span data-i18n="tListTitle">Lista nauczycieli</span> (<span id="count-teachers">0</span>)</h2>
+    <div class="list" id="list-teachers"></div>
+  </div>
+</section>
+
+<!-- PANEL 3: PRZYDZIAŁY -->
+<section class="panel" id="p-assign">
+  <div class="card">
+    <h2 data-i18n="aAddTitle">Dodaj przydział ręcznie</h2>
+    <div class="form">
+      <div class="field"><label data-i18n="lblTeacher">Nauczyciel</label><select id="a-teacher"></select></div>
+      <div class="field"><label data-i18n="lblClass">Klasa</label><input type="text" id="a-class" placeholder="1A"></div>
+      <div class="field"><label data-i18n="lblSubject">Przedmiot</label><input type="text" id="a-subject" placeholder="Matematyka"></div>
+      <div class="field"><label data-i18n="lblHours">Godzin/tyg.</label><input type="number" id="a-hours" value="1" min="1" max="20"></div>
+      <div class="field"><label data-i18n="lblRoom">Sala</label><input type="text" id="a-room" placeholder="101"></div>
+      <div class="field actions"><button type="button" class="add" onclick="addAssignment()" data-i18n="btnAdd">+ Dodaj</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2><span data-i18n="aListTitle">Lista przydziałów</span> (<span id="count-assign">0</span>)</h2>
+    <div class="list" id="list-assign"></div>
+  </div>
+</section>
+
+<!-- PANEL 4: DYŻURY -->
+<section class="panel" id="p-duties">
+  <div class="card">
+    <h2 data-i18n="dAddTitle">Dodaj punkt dyżuru ręcznie</h2>
+    <div class="form">
+      <div class="field"><label data-i18n="lblPointName">Nazwa</label><input type="text" id="d-name" placeholder="Wejście"></div>
+      <div class="field"><label data-i18n="lblCode">Kod</label><input type="text" id="d-code" placeholder="auto"></div>
+      <div class="field"><label data-i18n="lblCount">Liczba osób</label><input type="number" id="d-count" value="1" min="1" max="10"></div>
+      <div class="field"><label data-i18n="lblDays">Dni</label><input type="text" id="d-days" value="1-5"></div>
+      <div class="field"><label data-i18n="lblPeriods">Lekcje</label><input type="text" id="d-periods" value="1-8"></div>
+      <div class="field full"><label data-i18n="lblNearRooms">Bliskie sale</label><input type="text" id="d-rooms" placeholder="101,102"></div>
+      <div class="field actions"><button type="button" class="add" onclick="addDuty()" data-i18n="btnAddPoint">+ Dodaj</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2><span data-i18n="dListTitle">Lista punktów</span> (<span id="count-duties">0</span>)</h2>
+    <div class="list" id="list-duties"></div>
+  </div>
+</section>
+
+<!-- PANEL 5: GENERUJ -->
+<section class="panel" id="p-run">
+  <div class="card">
+    <h2 data-i18n="rGenTitle">Generowanie</h2>
+    <div class="row">
+      <button type="button" style="background:var(--navy);color:#fff;box-shadow:0 4px 0 #000;font-size:1.1rem;padding:12px 24px;border:none;border-radius:12px;font-weight:900;cursor:pointer" onclick="generate()" data-i18n="btnGenerate">▶ Generuj plan lekcji i dyżurów</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="rDlTitle">Pliki do pobrania</h2>
+    <div id="downloads"><div class="list-empty" data-i18n="rNoResults">Brak wyników — kliknij Generuj.</div></div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="rPreviewTitle">Podgląd</h2>
+    <div id="preview-tabs" style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">
+      <button type="button" class="sec sm" data-preview-tab="lessons-class" onclick="setPreviewTab('lessons-class')" data-i18n="pTClass">Klasy</button>
+      <button type="button" class="sec sm" data-preview-tab="lessons-teacher" onclick="setPreviewTab('lessons-teacher')" data-i18n="pTTeacher">Nauczyciel</button>
+      <button type="button" class="sec sm" data-preview-tab="duties-all" onclick="setPreviewTab('duties-all')" data-i18n="pDAll">Dyżury</button>
+    </div>
+    <div id="preview-controls" style="display:none;margin-bottom:12px"></div>
+    <div id="preview-graphic" class="tt-wrap">Brak danych — kliknij Generuj.</div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="rLogTitle">Log</h2>
+    <div class="log" id="log">Gotowy.</div>
+  </div>
+</section>
+</div>
+
+<!-- MODAL INSTRUKCJA -->
+<div class="modal-overlay" id="helpModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="toggleModal(false)">×</button>
+        <h2 data-i18n="helpTitle">Jak to działa?</h2>
+        
+        <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+                <h4 data-i18n="helpStep1Title">Wybierz opcję (karty na górze)</h4>
+                <p data-i18n="helpStep1Desc">Jeśli masz plan z Librusa/aSc – kliknij granatową kartę. Jeśli masz dane w Excelu – kliknij złotą. Jeśli wpisujesz sam – szarą.</p>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+                <h4 data-i18n="helpStep2Title">Uzupełnij braki</h4>
+                <p data-i18n="helpStep2Desc">Jeśli użyłeś granatowej karty (plan z systemu), Twój plan lekcji jest gotowy. Musisz tylko wejść w zakładkę "4. Dyżury", dodać punkty (np. Stołówka) i przypisać do nich sale.</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+                <h4 data-i18n="helpStep3Title">Generuj i pobieraj</h4>
+                <p data-i18n="helpStep3Desc">Przejdź do zakładki "5. Generuj" i kliknij duży przycisk. System ułoży dyżury (i plan lekcji, jeśli go nie wgrałeś). Pobierzesz gotowe pliki PDF, HTML i CSV.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const i18n = {
+  pl: {
+    btnBack: "← Wróć", appTitle: "Generator planów lekcji", btnHelp: "Instrukcja",
+    card1Title: "Mam plan z systemu", card1Desc: "Mam już ułożony plan lekcji w Librusie, aSc lub innym programie (plik XML/CSV). Chcę tylko wygenerować do niego dyżury.", card1Btn: "Wybierz plik XML/CSV",
+    card2Title: "Użyję szablonu Excel", card2Desc: "Nie mam planu w systemie. Pobiorę pusty szablon, wpiszę dane w 3 zakładkach i wgram z powrotem. System ułoży wszystko od zera.", card2Btn1: "Pobierz szablon", card2Btn2: "Wgraj Excel",
+    card3Title: "Wpiszę ręcznie", card3Desc: "Nie mam plików. Chcę po prostu wpisać nauczycieli, przydziały i dyżury w prostych formularzach. System ułoży wszystko od zera.", card3Btn: "Przejdź do formularzy",
+    tabFrames: "1. Ramy", tabTeachers: "2. Nauczyciele", tabAssign: "3. Przydziały", tabDuties: "4. Dyżury", tabRun: "5. Generuj",
+    frameModeTitle: "Tryb ram", frameUniform: "Wszystkie dni takie same", framePerDay: "Osobno dla każdego dnia", lblDays: "Liczba dni",
+    frameUniformTitle: "Dzwonki — wspólne dla wszystkich dni", lblStart: "Start 1. lekcji",
+    thLesson: "Lekcja", thStart: "Start", thDuration: "Długość", thBreak: "Przerwa",
+    btnAddLesson: "+ Dodaj lekcję", btnRemoveLesson: "– Usuń", framePerDayTitle: "Dzwonki — osobno dla każdego dnia", btnCopyDay: "Kopiuj do wszystkich",
+    tAddTitle: "Dodaj nauczyciela ręcznie", lblName: "Imię i nazwisko", btnAddTeacher: "+ Dodaj", tListTitle: "Lista nauczycieli",
+    aAddTitle: "Dodaj przydział ręcznie", lblTeacher: "Nauczyciel", lblClass: "Klasa", lblSubject: "Przedmiot", lblHours: "Godzin/tyg.", lblRoom: "Sala", btnAdd: "+ Dodaj", aListTitle: "Lista przydziałów",
+    dAddTitle: "Dodaj punkt dyżuru ręcznie", lblPointName: "Nazwa", lblCode: "Kod", lblCount: "Liczba osób", lblDays: "Dni", lblPeriods: "Lekcje", lblNearRooms: "Bliskie sale", btnAddPoint: "+ Dodaj", dListTitle: "Lista punktów",
+    rGenTitle: "Generowanie", btnGenerate: "▶ Generuj plan lekcji i dyżurów", rDlTitle: "Pliki do pobrania", rNoResults: "Brak wyników — kliknij Generuj.",
+    rPreviewTitle: "Podgląd", pTClass: "Klasy", pTTeacher: "Nauczyciel", pDAll: "Dyżury", rLogTitle: "Log",
+    logNoTeachers: "Brak nauczycieli.", logNoAssign: "Brak przydziałów.", logNoLessonsInDay: "Dzień {0} nie ma lekcji.",
+    logFrameReady: "Ramka gotowa: {0} dni.", logPlannedLessons: "Lekcje: {0} (brak: {1})", logPlannedDuties: "Dyżury: {0} (brak: {1})",
+    logImportedTeachers: "Dodano {0} nauczycieli.", logImportedAssign: "Dodano {0} przydziałów.", logImportedDuties: "Dodano {0} punktów.",
+    logXMLImported: "Pomyślnie zaimportowano plan XML! System od razu przeszedł do generowania dyżurów.",
+    logExcelImported: "Pomyślnie zaimportowano dane z Excela!",
+    exportPlanTitle: "Plan lekcji", exportDutiesTitle: "Plan dyżurów", exportClass: "klasa", exportLessonsCount: "{0} lekcji w tygodniu", exportDutiesCount: "{0} dyżurów w tygodniu",
+    dayNames: ['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'], dayShort: ['Pn','Wt','Śr','Czw','Pt','So','Nd'],
+    dlAllZip: "Wszystko (ZIP)", dlBtnZip: "📦 Pobierz ZIP", dlSectionPlan: "Plan lekcji", dlSectionDuties: "Plan dyżurów",
+    dlRowAllClasses: "Wszystkie klasy:", dlRowAllPoints: "Wszystkie punkty:", dlRowTeacher: "Nauczyciel:",
+    dlBtnHTML: "📄 HTML", dlBtnPDF: "📄 PDF", dlBtnCSV: "📊 CSV", dlRowOther: "Inne:",
+    helpTitle: "Jak to działa?",
+    helpStep1Title: "Wybierz opcję (karty na górze)", helpStep1Desc: "Jeśli masz plan z Librusa/aSc – kliknij granatową kartę. Jeśli masz dane w Excelu – kliknij złotą. Jeśli wpisujesz sam – szarą.",
+    helpStep2Title: "Uzupełnij braki", helpStep2Desc: "Jeśli użyłeś granatowej karty (plan z systemu), Twój plan lekcji jest gotowy. Musisz tylko wejść w zakładkę '4. Dyżury', dodać punkty (np. Stołówka) i przypisać do nich sale.",
+    helpStep3Title: "Generuj i pobieraj", helpStep3Desc: "Przejdź do zakładki '5. Generuj' i kliknij duży przycisk. System ułoży dyżury (i plan lekcji, jeśli go nie wgrałeś). Pobierzesz gotowe pliki PDF, HTML i CSV."
+  },
+  en: {
+    btnBack: "← Back", appTitle: "Lesson & Duty Generator", btnHelp: "Help",
+    card1Title: "I have a plan from a system", card1Desc: "I already have a timetable in Librus, aSc, or another system (XML/CSV file). I just want to generate duties for it.", card1Btn: "Choose XML/CSV file",
+    card2Title: "I'll use the Excel template", card2Desc: "I don't have a plan in a system. I'll download a blank template, fill in 3 sheets, and upload it back. The system will build everything from scratch.", card2Btn1: "Download template", card2Btn2: "Upload Excel",
+    card3Title: "I'll enter data manually", card3Desc: "I don't have files. I just want to type in teachers, assignments, and duties in simple forms. The system will build everything from scratch.", card3Btn: "Go to forms",
+    tabFrames: "1. Frames", tabTeachers: "2. Teachers", tabAssign: "3. Assignments", tabDuties: "4. Duties", tabRun: "5. Generate",
+    frameModeTitle: "Frame mode", frameUniform: "All days same", framePerDay: "Per day", lblDays: "Days",
+    frameUniformTitle: "Bells — common for all days", lblStart: "Start 1st lesson",
+    thLesson: "Lesson", thStart: "Start", thDuration: "Duration", thBreak: "Break",
+    btnAddLesson: "+ Add lesson", btnRemoveLesson: "– Remove", framePerDayTitle: "Bells — per day", btnCopyDay: "Copy to all",
+    tAddTitle: "Add teacher manually", lblName: "Full name", btnAddTeacher: "+ Add", tListTitle: "Teachers list",
+    aAddTitle: "Add assignment manually", lblTeacher: "Teacher", lblClass: "Class", lblSubject: "Subject", lblHours: "Hours/week", lblRoom: "Room", btnAdd: "+ Add", aListTitle: "Assignments",
+    dAddTitle: "Add duty point manually", lblPointName: "Name", lblCode: "Code", lblCount: "People", lblDays: "Days", lblPeriods: "Lessons", lblNearRooms: "Nearby rooms", btnAddPoint: "+ Add", dListTitle: "Duty points",
+    rGenTitle: "Generation", btnGenerate: "▶ Generate plan", rDlTitle: "Download files", rNoResults: "No results — click Generate.",
+    rPreviewTitle: "Preview", pTClass: "Classes", pTTeacher: "Teacher", pDAll: "Duties", rLogTitle: "Log",
+    logNoTeachers: "No teachers.", logNoAssign: "No assignments.", logNoLessonsInDay: "Day {0} has no lessons.",
+    logFrameReady: "Frame ready: {0} days.", logPlannedLessons: "Lessons: {0} (unassigned: {1})", logPlannedDuties: "Duties: {0} (shortfalls: {1})",
+    logImportedTeachers: "Added {0} teachers.", logImportedAssign: "Added {0} assignments.", logImportedDuties: "Added {0} points.",
+    logXMLImported: "XML plan imported successfully! The system proceeded directly to duty generation.",
+    logExcelImported: "Excel data imported successfully!",
+    exportPlanTitle: "Timetable", exportDutiesTitle: "Duty Schedule", exportClass: "class", exportLessonsCount: "{0} lessons per week", exportDutiesCount: "{0} duties per week",
+    dayNames: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], dayShort: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    dlAllZip: "Everything (ZIP)", dlBtnZip: "📦 Download ZIP", dlSectionPlan: "Lesson plan", dlSectionDuties: "Duty plan",
+    dlRowAllClasses: "All classes:", dlRowAllPoints: "All points:", dlRowTeacher: "Teacher:",
+    dlBtnHTML: "📄 HTML", dlBtnPDF: "📄 PDF", dlBtnCSV: "📊 CSV", dlRowOther: "Other:",
+    helpTitle: "How does it work?",
+    helpStep1Title: "Choose an option (cards above)", helpStep1Desc: "If you have a plan from Librus/aSc – click the navy card. If you have data in Excel – click the gold one. If typing manually – the gray one.",
+    helpStep2Title: "Fill in the gaps", helpStep2Desc: "If you used the navy card (plan from system), your timetable is ready. You just need to go to the '4. Duties' tab, add points (e.g., Cafeteria), and assign rooms to them.",
+    helpStep3Title: "Generate and download", helpStep3Desc: "Go to the '5. Generate' tab and click the big button. The system will arrange duties (and the timetable, if you didn't upload one). You'll download ready PDF, HTML, and CSV files."
+  }
+};
+
+let currentLang = localStorage.getItem('teachcrate_lang') || 'pl';
+
+function t(key, ...args) {
+  let str = i18n[currentLang][key] || key;
+  args.forEach((arg, i) => { str = str.replace(`{${i}}`, arg); });
+  return str;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('teachcrate_lang', lang);
+  document.getElementById('lang-pl').classList.toggle('active', lang === 'pl');
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (i18n[lang][key]) el.innerHTML = i18n[lang][key];
+  });
+  renderFrames(); renderTeachers(); renderAssignments(); renderDuties(); refreshTeacherSelect();
+  if (S.lessons.length || S.dutyAssign.length) renderResults();
+}
+
+function toggleModal(show) {
+    document.getElementById('helpModal').classList.toggle('active', show);
+}
+
+window.switchTab = function(name){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.getAttribute('data-tab') === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'p-' + name));
+  if (name === 'assign') refreshTeacherSelect();
+};
+
+var STORAGE_KEY = 'gen_v8';
+var S = {
+  frames: { days: 5, mode: 'uniform', uniform: { start: '08:00', periods: [] }, perDay: {}, currentDay: 1 },
+  teachers: [], assignments: [], duties: [],
+  lessons: [], dutyAssign: [], unassigned: [], shortfalls: [],
+  load: {}, dutyLoad: {}
+};
+
+function save(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    frames: S.frames, teachers: S.teachers, assignments: S.assignments, duties: S.duties, lessons: S.lessons
+  })); } catch(e) {}
+}
+function loadState(){
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY); if (!raw) return;
+    var d = JSON.parse(raw);
+    if (d.frames) S.frames = Object.assign(S.frames, d.frames);
+    if (Array.isArray(d.teachers)) S.teachers = d.teachers;
+    if (Array.isArray(d.assignments)) S.assignments = d.assignments;
+    if (Array.isArray(d.duties)) S.duties = d.duties;
+    if (Array.isArray(d.lessons)) S.lessons = d.lessons;
+  } catch(e) {}
+}
+
+function timeToMin(str){ var p = String(str || '00:00').split(':'); return (parseInt(p[0]) || 0) * 60 + (parseInt(p[1]) || 0); }
+function minToTime(min){ var h = Math.floor(min/60), m = min%60; return (h<10?'0':'')+h+':'+(m<10?'0':'')+m; }
+function parseRange(s){
+  if (s == null) return null;
+  var str = String(s).trim(); if (!str) return null;
+  var res = [], parts = str.split(',');
+  for (var i = 0; i < parts.length; i++){
+    var part = parts[i].trim(); if (!part) continue;
+    if (part.indexOf('-') > -1){
+      var r = part.split('-'), a = parseInt(r[0]), b = parseInt(r[1]);
+      if (!isNaN(a) && !isNaN(b)) for (var k = a; k <= b; k++) res.push(k);
+    } else { var n = parseInt(part); if (!isNaN(n)) res.push(n); }
+  }
+  return res.length ? res : null;
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[<>&"]/g, function(c){ return { '<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;' }[c]; }); }
+function markBusy(m,k,d,p){ if (!m[k]) m[k] = {}; if (!m[k][d]) m[k][d] = {}; m[k][d][p] = true; }
+function isBusy(m,k,d,p){ return !!(m[k] && m[k][d] && m[k][d][p]); }
+function countDay(m,k,d){ return (m[k] && m[k][d]) ? Object.keys(m[k][d]).length : 0; }
+function defaultPeriods(n){ var a = []; for (var i = 0; i < n; i++) a.push({ duration: 45, break: i < n-1 ? 5 : 0 }); return a; }
+
+function getSchedule(ctx){
+  if (ctx === 'uniform') return S.frames.uniform;
+  if (ctx.indexOf('day-') === 0){
+    var d = +ctx.slice(4);
+    if (!S.frames.perDay[d]) S.frames.perDay[d] = JSON.parse(JSON.stringify(S.frames.uniform));
+    return S.frames.perDay[d];
+  }
+  return S.frames.uniform;
+}
+function getScheduleForDay(day){
+  if (S.frames.mode === 'uniform') return S.frames.uniform;
+  return S.frames.perDay[day] || S.frames.uniform;
+}
+function maxPeriodsForDay(day){ var s = getScheduleForDay(day); return (s && s.periods) ? s.periods.length : 0; }
+function computeStarts(schedule){
+  var result = [], cur = timeToMin(schedule.start || '08:00');
+  var periods = schedule.periods || [];
+  for (var i = 0; i < periods.length; i++){
+    var p = periods[i];
+    result.push({ start: cur, duration: p.duration || 45, break: p.break || 0 });
+    cur += (p.duration || 45) + (p.break || 0);
+  }
+  return result;
+}
+function periodTimeRange(day, period){
+  var sched = getScheduleForDay(day);
+  var starts = computeStarts(sched);
+  var slot = starts[period - 1];
+  if (!slot) return null;
+  return { start: minToTime(slot.start), end: minToTime(slot.start + slot.duration) };
+}
+function availTimeStr(day, from, to){
+  var f = periodTimeRange(day, from); var t = periodTimeRange(day, to);
+  if (!f || !t) return '';
+  return f.start + '–' + t.end;
+}
+function setFrameMode(mode){
+  if (mode === 'per-day' && Object.keys(S.frames.perDay).length === 0){
+    for (var d = 1; d <= 7; d++) S.frames.perDay[d] = JSON.parse(JSON.stringify(S.frames.uniform));
+  }
+  S.frames.mode = mode; save(); renderFrames(); renderTeachers();
+}
+function setDays(n){ S.frames.days = Math.max(1, Math.min(7, n)); save(); renderFrames(); renderTeachers(); }
+function updStart(ctx, val){ getSchedule(ctx).start = val; save(); renderPeriodTable(ctx); renderTeachers(); }
+function updPeriod(ctx, idx, field, val){
+  var sched = getSchedule(ctx); if (!sched.periods[idx]) return;
+  sched.periods[idx][field] = val; save(); renderPeriodTable(ctx); renderTeachers();
+}
+function addPeriod(ctx){
+  var sched = getSchedule(ctx); var n = sched.periods.length;
+  sched.periods.push({ duration: 45, break: 0 });
+  if (n > 0) sched.periods[n - 1].break = sched.periods[n - 1].break || 5;
+  save(); renderPeriodTable(ctx); renderTeachers();
+}
+function removePeriod(ctx){
+  var sched = getSchedule(ctx);
+  if (sched.periods.length > 1){
+    sched.periods.pop();
+    var last = sched.periods.length - 1;
+    if (last >= 0) sched.periods[last].break = 0;
+    save(); renderPeriodTable(ctx); renderTeachers();
+  }
+}
+function copyDayToAll(){
+  var cur = S.frames.currentDay || 1;
+  var src = JSON.parse(JSON.stringify(S.frames.perDay[cur] || S.frames.uniform));
+  for (var d = 1; d <= 7; d++) S.frames.perDay[d] = JSON.parse(JSON.stringify(src));
+  save(); renderFrames(); renderTeachers();
+}
+function selectDay(day){ S.frames.currentDay = day; renderFrames(); }
+function renderPeriodTable(ctx){
+  var sched = getSchedule(ctx);
+  var tbody = document.getElementById(ctx === 'uniform' ? 'tb-uniform' : 'tb-perday');
+  if (!tbody) return;
+  var starts = computeStarts(sched); var html = '';
+  for (var i = 0; i < starts.length; i++){
+    var s = starts[i]; var isLast = i === starts.length - 1;
+    var brk = isLast ? '<span style="color:#94a3b8">—</span>'
+      : '<input type="number" value="' + s.break + '" min="0" max="60" style="width:90px;padding:6px" onchange="updPeriod(\'' + ctx + '\',' + i + ',\'break\',+this.value)">';
+    html += '<tr><td style="padding:8px 0"><b>' + (i+1) + '</b></td><td>' + minToTime(s.start) + '</td>'
+      + '<td><input type="number" value="' + s.duration + '" min="15" max="90" style="width:90px;padding:6px" onchange="updPeriod(\'' + ctx + '\',' + i + ',\'duration\',+this.value)"></td>'
+      + '<td>' + brk + '</td></tr>';
+  }
+  tbody.innerHTML = html;
+}
+function renderFrames(){
+  document.getElementById('cfg-days').value = S.frames.days;
+  document.querySelectorAll('input[name="framemode"]').forEach(function(r){ r.checked = (r.value === S.frames.mode); });
+  document.getElementById('uniform-editor').style.display = S.frames.mode === 'uniform' ? 'block' : 'none';
+  document.getElementById('perday-editor').style.display = S.frames.mode === 'per-day' ? 'block' : 'none';
+  if (S.frames.mode === 'uniform'){
+    document.getElementById('uniform-start').value = S.frames.uniform.start || '08:00';
+    renderPeriodTable('uniform');
+  } else {
+    var cur = S.frames.currentDay || 1; var html = '';
+    for (var d = 1; d <= S.frames.days; d++){
+      html += '<button type="button" class="sec sm" style="' + (d === cur ? 'background:var(--navy);color:#fff;' : '') + '" onclick="selectDay(' + d + ')">' + i18n[currentLang].dayNames[d-1] + '</button>';
+    }
+    document.getElementById('day-tabs').innerHTML = html;
+    if (!S.frames.perDay[cur]) S.frames.perDay[cur] = JSON.parse(JSON.stringify(S.frames.uniform));
+    document.getElementById('perday-start').value = S.frames.perDay[cur].start || '08:00';
+    renderPeriodTable('day-' + cur);
+  }
+}
+
+function addTeacher(){
+  var name = document.getElementById('t-name').value.trim();
+  if (!name){ return; }
+  if (S.teachers.some(function(t){ return t.name === name; })){ return; }
+  var days = {};
+  for (var d = 1; d <= 7; d++){
+    var maxP = maxPeriodsForDay(d);
+    days[d] = { available: d <= S.frames.days, from: 1, to: maxP || 8 };
+  }
+  S.teachers.push({ name: name, days: days });
+  document.getElementById('t-name').value = '';
+  save(); renderTeachers(); refreshTeacherSelect();
+}
+function renderTeachers(){
+  document.getElementById('count-teachers').textContent = S.teachers.length;
+  var list = document.getElementById('list-teachers');
+  if (!S.teachers.length){ list.innerHTML = '<div class="list-empty">—</div>'; return; }
+  var html = '';
+  for (var i = 0; i < S.teachers.length; i++){
+    var t = S.teachers[i];
+    var rows = '';
+    for (var d = 1; d <= S.frames.days; d++){
+      var a = t.days[d] || { available: false, from: 1, to: maxPeriodsForDay(d) };
+      var maxP = maxPeriodsForDay(d);
+      var timeStr = a.available ? availTimeStr(d, a.from, a.to) : '';
+      rows += '<div class="avail-row' + (a.available ? '' : ' unavail') + '" data-avail-row="' + i + '-' + d + '" style="display:grid;grid-template-columns:180px 130px 130px 1fr;gap:8px;align-items:center;padding:6px 10px;background:#fff;border:1px solid var(--border);border-radius:6px;font-size:.85rem;' + (a.available ? '' : 'opacity:.55;') + '">'
+        + '<label style="display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--navy);font-weight:800;margin:0;width:auto;cursor:pointer"><input type="checkbox" ' + (a.available ? 'checked' : '') + ' onchange="toggleTeacherDay(' + i + ',' + d + ',this.checked)"> ' + i18n[currentLang].dayNames[d-1] + '</label>'
+        + '<div style="display:flex;gap:4px;align-items:center;color:var(--navy);font-size:.8rem;font-weight:700">od <input type="number" value="' + a.from + '" min="1" max="' + maxP + '" ' + (a.available ? '' : 'disabled') + ' style="width:55px;padding:4px 6px;font-size:.8rem" onchange="updAvail(' + i + ',' + d + ',\'from\',+this.value)"></div>'
+        + '<div style="display:flex;gap:4px;align-items:center;color:var(--navy);font-size:.8rem;font-weight:700">do <input type="number" value="' + a.to + '" min="1" max="' + maxP + '" ' + (a.available ? '' : 'disabled') + ' style="width:55px;padding:4px 6px;font-size:.8rem" onchange="updAvail(' + i + ',' + d + ',\'to\',+this.value)"></div>'
+        + '<span style="color:#64748b;font-size:.8rem;font-style:italic;font-weight:600">' + (a.available ? timeStr + ' · max ' + maxP : '—') + '</span>'
+        + '</div>';
+    }
+    html += '<div class="item">'
+      + '<div class="item-header">'
+      + '<input type="text" value="' + esc(t.name) + '" onchange="updTeacherName(' + i + ',this.value)">'
+      + '<button type="button" class="del" onclick="delTeacher(' + i + ')">×</button>'
+      + '</div>'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px">'
+      + '<span style="font-size:.85rem;font-weight:800;color:var(--navy)">Dostępność / Availability</span>'
+      + '<div>'
+      + '<button type="button" class="sec sm" onclick="fillAllDays(' + i + ')">1-max</button> '
+      + '<button type="button" class="sec sm" onclick="clearAllDays(' + i + ')">Clear</button>'
+      + '</div></div>'
+      + '<div style="display:flex;flex-direction:column;gap:6px">' + rows + '</div>'
+      + '</div>';
+  }
+  list.innerHTML = html;
+}
+function updTeacherName(i, v){
+  var oldName = S.teachers[i].name;
+  if (!v.trim()){ renderTeachers(); return; }
+  S.teachers[i].name = v;
+  S.assignments.forEach(function(a){ if (a.teacher === oldName) a.teacher = v; });
+  save(); renderAssignments(); refreshTeacherSelect();
+}
+function toggleTeacherDay(i, day, checked){
+  var t = S.teachers[i];
+  if (!t.days[day]) t.days[day] = { available: checked, from: 1, to: maxPeriodsForDay(day) };
+  else t.days[day].available = checked;
+  save();
+  var row = document.querySelector('[data-avail-row="' + i + '-' + day + '"]');
+  if (row){
+    row.style.opacity = checked ? '1' : '.55';
+    row.querySelectorAll('input[type="number"]').forEach(function(inp){ inp.disabled = !checked; });
+    var times = row.querySelector('span:last-child');
+    if (times) times.textContent = checked ? availTimeStr(day, t.days[day].from, t.days[day].to) + ' · max ' + maxPeriodsForDay(day) : '—';
+  }
+}
+function updAvail(i, day, field, v){
+  var t = S.teachers[i];
+  if (!t.days[day]) t.days[day] = { available: true, from: 1, to: maxPeriodsForDay(day) };
+  var maxP = maxPeriodsForDay(day);
+  v = Math.max(1, Math.min(maxP || 1, v));
+  t.days[day][field] = v;
+  if (t.days[day].from > t.days[day].to) t.days[day].to = t.days[day].from;
+  if (t.days[day].to < t.days[day].from) t.days[day].from = t.days[day].to;
+  save();
+  var row = document.querySelector('[data-avail-row="' + i + '-' + day + '"]');
+  if (row){
+    var times = row.querySelector('span:last-child');
+    if (times) times.textContent = availTimeStr(day, t.days[day].from, t.days[day].to) + ' · max ' + maxP;
+    row.querySelectorAll('input[type="number"]').forEach(function(inp, k){ inp.value = k === 0 ? t.days[day].from : t.days[day].to; });
+  }
+}
+function fillAllDays(i){
+  var t = S.teachers[i];
+  for (var d = 1; d <= S.frames.days; d++) t.days[d] = { available: true, from: 1, to: maxPeriodsForDay(d) };
+  save(); renderTeachers();
+}
+function clearAllDays(i){
+  var t = S.teachers[i];
+  for (var d = 1; d <= 7; d++) t.days[d] = { available: false, from: 1, to: maxPeriodsForDay(d) };
+  save(); renderTeachers();
+}
+function delTeacher(i){ if (!confirm('Usunąć / Delete?')) return; S.teachers.splice(i, 1); save(); renderTeachers(); refreshTeacherSelect(); }
+
+function refreshTeacherSelect(){
+  var sel = document.getElementById('a-teacher'); if (!sel) return;
+  var cur = sel.value;
+  sel.innerHTML = '<option value="">—</option>';
+  S.teachers.forEach(function(t){
+    var o = document.createElement('option'); o.value = t.name; o.textContent = t.name;
+    if (t.name === cur) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function addAssignment(){
+  var teacher = document.getElementById('a-teacher').value;
+  var className = document.getElementById('a-class').value.trim();
+  var subject = document.getElementById('a-subject').value.trim();
+  var hours = parseInt(document.getElementById('a-hours').value) || 1;
+  var room = document.getElementById('a-room').value.trim();
+  if (!teacher || !className || !subject){ return; }
+  S.assignments.push({ teacher: teacher, className: className, subject: subject, hours: hours, room: room });
+  document.getElementById('a-class').value = ''; document.getElementById('a-subject').value = '';
+  document.getElementById('a-hours').value = '1'; document.getElementById('a-room').value = '';
+  save(); renderAssignments();
+}
+function renderAssignments(){
+  document.getElementById('count-assign').textContent = S.assignments.length;
+  var list = document.getElementById('list-assign');
+  if (!S.assignments.length){ list.innerHTML = '<div class="list-empty">—</div>'; return; }
+  var html = '';
+  for (var i = 0; i < S.assignments.length; i++){
+    var a = S.assignments[i];
+    html += '<div class="item"><div style="display:grid;grid-template-columns:1.2fr .8fr 1.2fr .5fr .8fr auto;gap:8px;align-items:center">'
+      + '<div><span style="font-size:.75rem;color:var(--navy);font-weight:800">' + t('lblTeacher') + '</span><input value="' + esc(a.teacher) + '" onchange="updAssign(' + i + ',\'teacher\',this.value)"></div>'
+      + '<div><span style="font-size:.75rem;color:var(--navy);font-weight:800">' + t('lblClass') + '</span><input value="' + esc(a.className) + '" onchange="updAssign(' + i + ',\'className\',this.value)"></div>'
+      + '<div><span style="font-size:.75rem;color:var(--navy);font-weight:800">' + t('lblSubject') + '</span><input value="' + esc(a.subject) + '" onchange="updAssign(' + i + ',\'subject\',this.value)"></div>'
+      + '<div><span style="font-size:.75rem;color:var(--navy);font-weight:800">' + t('lblHours') + '</span><input type="number" value="' + (a.hours||1) + '" min="1" onchange="updAssign(' + i + ',\'hours\',+this.value)"></div>'
+      + '<div><span style="font-size:.75rem;color:var(--navy);font-weight:800">' + t('lblRoom') + '</span><input value="' + esc(a.room) + '" onchange="updAssign(' + i + ',\'room\',this.value)"></div>'
+      + '<button type="button" class="del" onclick="delAssign(' + i + ')">×</button>'
+      + '</div></div>';
+  }
+  list.innerHTML = html;
+}
+function updAssign(i, f, v){ S.assignments[i][f] = v; save(); }
+function delAssign(i){ S.assignments.splice(i, 1); save(); renderAssignments(); }
+
+function nextDutyCode(){
+  var max = 0; S.duties.forEach(function(d){ var n = parseInt(d.code); if (!isNaN(n) && n > max) max = n; });
+  return String(max + 1);
+}
+function addDuty(){
+  var name = document.getElementById('d-name').value.trim();
+  var code = document.getElementById('d-code').value.trim() || nextDutyCode();
+  var count = parseInt(document.getElementById('d-count').value) || 1;
+  var days = document.getElementById('d-days').value.trim() || '1-5';
+  var periods = document.getElementById('d-periods').value.trim() || '1-8';
+  var rooms = document.getElementById('d-rooms').value.trim();
+  if (!name){ return; }
+  S.duties.push({ code: code, name: name, count: count, days: days, periods: periods, rooms: rooms });
+  document.getElementById('d-name').value = ''; document.getElementById('d-code').value = '';
+  document.getElementById('d-count').value = '1'; document.getElementById('d-rooms').value = '';
+  save(); renderDuties();
+}
+function renderDuties(){
+  document.getElementById('count-duties').textContent = S.duties.length;
+  document.getElementById('d-code').placeholder = 'auto (' + nextDutyCode() + ')';
+  var list = document.getElementById('list-duties');
+  if (!S.duties.length){ list.innerHTML = '<div class="list-empty">—</div>'; return; }
+  var html = '';
+  for (var i = 0; i < S.duties.length; i++){
+    var d = S.duties[i];
+    html += '<div class="item"><div style="display:grid;grid-template-columns:.4fr 1.2fr .5fr .7fr .7fr auto;gap:8px;align-items:center">'
+      + '<div><span style="font-size:.75rem;color:var(--navy);font-weight:800">' + t('lblCode') + '</span><input value="' + esc(d.code) + '" onchange="updDuty(' + i + ',\'code\',this.value)"></div>'
+      + '<div><span style="font-size:.75rem;color:var(--navy);font-weight:800">' + t('lblPointName') + '</span><input value="' + esc(d.name) + '" onchange="updDuty(' + i + ',\'name\',this.value)"></div>'
+      + '<div><span style="font-size:.75rem;color:var(--navy);font-weight:800">' + t('lblCount') + '</span><input type="number" value="' + (d.count||1) + '" min="1" onchange="updDuty(' + i + ',\'count\',+this.value)"></div>'
+      + '<div><span style="font-size:.75rem;color:var(--navy);font-weight:800">' + t('lblDays') + '</span><input value="' + esc(d.days) + '" onchange="updDuty(' + i + ',\'days\',this.value)"></div>'
+      + '<div><span style="font-size:.75rem;color:var(--navy);font-weight:800">' + t('lblPeriods') + '</span><input value="' + esc(d.periods) + '" onchange="updDuty(' + i + ',\'periods\',this.value)"></div>'
+      + '<button type="button" class="del" onclick="delDuty(' + i + ')">×</button>'
+      + '</div>'
+      + '<div style="margin-top:6px"><span style="font-size:.75rem;color:var(--navy);font-weight:800">' + t('lblNearRooms') + '</span><input value="' + esc(d.rooms) + '" onchange="updDuty(' + i + ',\'rooms\',this.value)" placeholder="np. 101,102,gym"></div>'
+      + '</div>';
+  }
+  list.innerHTML = html;
+}
+function updDuty(i, f, v){ S.duties[i][f] = v; save(); }
+function delDuty(i){ S.duties.splice(i, 1); save(); renderDuties(); }
+
+// ============ IMPORT XML (LIBRUS/ASC) ============
+function importXMLFile(ev) {
+    var file = ev.target.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        var text = e.target.result;
+        try {
+            var parser = new DOMParser();
+            var xmlDoc = parser.parseFromString(text, "text/xml");
+            
+            if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+                throw new Error("Nieprawidłowy format XML.");
+            }
+
+            var classMap = {}; var teacherMap = {}; var subjectMap = {};
+            var classNodes = xmlDoc.getElementsByTagName("class");
+            for (var i=0; i<classNodes.length; i++) { classMap[classNodes[i].getAttribute("id")] = classNodes[i].getAttribute("name"); }
+            var teacherNodes = xmlDoc.getElementsByTagName("teacher");
+            for (var i=0; i<teacherNodes.length; i++) { teacherMap[teacherNodes[i].getAttribute("id")] = teacherNodes[i].getAttribute("name"); }
+            var subjectNodes = xmlDoc.getElementsByTagName("subject");
+            for (var i=0; i<subjectNodes.length; i++) { subjectMap[subjectNodes[i].getAttribute("id")] = subjectNodes[i].getAttribute("name"); }
+
+            var lessons = [];
+            var lessonNodes = xmlDoc.getElementsByTagName("lesson");
+            for (var i=0; i<lessonNodes.length; i++) {
+                var node = lessonNodes[i];
+                var cName = classMap[node.getAttribute("classids")] || "Nieznana";
+                var tName = teacherMap[node.getAttribute("teacherids")] || "Nieznany";
+                var sName = subjectMap[node.getAttribute("subjectid")] || "Nieznany";
+                var periodsStr = node.getAttribute("periods") || "";
+                
+                var pairs = periodsStr.split(",");
+                for (var j=0; j<pairs.length; j++) {
+                    var parts = pairs[j].split("-");
+                    if (parts.length === 2) {
+                        var day = parseInt(parts[0]); var period = parseInt(parts[1]);
+                        lessons.push({ day: day, period: period, className: cName, subject: sName, teacher: tName, room: "" });
+                    }
+                }
+            }
+
+            if (lessons.length === 0) {
+                alert("Nie znaleziono lekcji w pliku XML.");
+                return;
+            }
+
+            S.lessons = lessons;
+            S.teachers = [];
+            S.assignments = [];
+            
+            var uniqueTeachers = [...new Set(lessons.map(l => l.teacher))];
+            uniqueTeachers.forEach(function(tName) {
+                var days = {};
+                for (var d=1; d<=7; d++) days[d] = { available: d<=5, from: 1, to: 10 }; 
+                S.teachers.push({ name: tName, days: days });
+            });
+
+            save(); renderTeachers(); renderAssignments(); refreshTeacherSelect();
+            log(t('logXMLImported'), 'ok');
+            
+            switchTab('duties');
+            
+        } catch(err) {
+            alert("Błąd odczytu XML: " + err.message);
+        }
+        ev.target.value = '';
+    };
+    reader.readAsText(file);
+}
+
+// ============ IMPORT EXCEL ============
+function downloadMasterTemplate(){
+  if (typeof XLSX === 'undefined'){ alert('XLSX error'); return; }
+  var wb = XLSX.utils.book_new();
+  var wsT = XLSX.utils.aoa_to_sheet([['nauczyciel','dni','od_lekcji','do_lekcji'],['Jan Kowalski','1-5',1,8],['Anna Nowak','1-5',1,8]]);
+  XLSX.utils.book_append_sheet(wb, wsT, 'Nauczyciele');
+  var wsA = XLSX.utils.aoa_to_sheet([['nauczyciel','klasa','przedmiot','godziny','sala'],['Jan Kowalski','1A','Matematyka',4,'101'],['Anna Nowak','1A','Polski',5,'102']]);
+  XLSX.utils.book_append_sheet(wb, wsA, 'Przydziały');
+  var wsD = XLSX.utils.aoa_to_sheet([['punkt','kod','liczba_osob','dni','lekcje','bliskie_sale'],['Wejście główne','1',2,'1-5','1-8','101,102']]);
+  XLSX.utils.book_append_sheet(wb, wsD, 'Dyżury');
+  XLSX.writeFile(wb, 'szablon_danych.xlsx');
+}
+
+function importExcelFile(ev){
+  var file = ev.target.files[0]; if (!file) return;
+  var ext = file.name.split('.').pop().toLowerCase();
+  if (ext === 'xlsx' || ext === 'xls'){
+    if (typeof XLSX === 'undefined'){ alert('XLSX error'); return; }
+    var reader = new FileReader();
+    reader.onload = function(e){
+      try {
+        var data = new Uint8Array(e.target.result);
+        var wb = XLSX.read(data, { type: 'array' });
+        if (wb.SheetNames.indexOf('Nauczyciele') > -1) {
+          var tRows = XLSX.utils.sheet_to_json(wb.Sheets['Nauczyciele'], { header: 1, blankrows: false, defval: '' });
+          S.teachers = [];
+          tRows.slice(1).forEach(function(r){
+            if(!r[0]) return;
+            var days = {};
+            var range = parseRange(r[1]) || [1,2,3,4,5];
+            for (var d = 1; d <= 7; d++) {
+                if(range.indexOf(d) > -1) days[d] = { available: true, from: parseInt(r[2]) || 1, to: parseInt(r[3]) || 8 };
+                else days[d] = { available: false, from: 1, to: 8 };
+            }
+            S.teachers.push({ name: r[0], days: days });
+          });
+        }
+        if (wb.SheetNames.indexOf('Przydziały') > -1) {
+          var aRows = XLSX.utils.sheet_to_json(wb.Sheets['Przydziały'], { header: 1, blankrows: false, defval: '' });
+          S.assignments = [];
+          aRows.slice(1).forEach(function(r){
+            if(!r[0] || !r[1] || !r[2]) return;
+            S.assignments.push({ teacher: r[0], className: r[1], subject: r[2], hours: parseInt(r[3]) || 1, room: r[4] || '' });
+          });
+        }
+        if (wb.SheetNames.indexOf('Dyżury') > -1) {
+          var dRows = XLSX.utils.sheet_to_json(wb.Sheets['Dyżury'], { header: 1, blankrows: false, defval: '' });
+          S.duties = [];
+          dRows.slice(1).forEach(function(r){
+            if(!r[0]) return;
+            S.duties.push({ name: r[0], code: r[1] || '', count: parseInt(r[2]) || 1, days: r[3] || '1-5', periods: r[4] || '1-8', rooms: r[5] || '' });
+          });
+        }
+        
+        S.lessons = [];
+        
+        save(); renderTeachers(); renderAssignments(); renderDuties(); refreshTeacherSelect();
+        alert(t('logExcelImported'));
+        switchTab('run');
+        ev.target.value = '';
+      } catch(err){ alert('Błąd odczytu: ' + err.message); }
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    alert('Proszę wybrać plik Excel (.xlsx).');
+  }
+}
+
+function log(msg, cls){
+  var el = document.getElementById('log'); var d = document.createElement('div');
+  if (cls) d.className = cls; d.textContent = msg; el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function clearLog(){ document.getElementById('log').innerHTML = ''; }
+
+// ============ GENEROWANIE ============
+function generate(){
+  clearLog();
+  
+  if (!S.teachers.length){ log(t('logNoTeachers'), 'err'); switchTab('teachers'); return; }
+  if (!S.assignments.length && !S.lessons.length){ log(t('logNoAssign'), 'err'); switchTab('assign'); return; }
+  
+  var dayFrames = {};
+  for (var d = 1; d <= S.frames.days; d++){
+    dayFrames[d] = getScheduleForDay(d);
+    if (!dayFrames[d] || !dayFrames[d].periods || !dayFrames[d].periods.length){ log(t('logNoLessonsInDay', d), 'err'); return; }
+  }
+  log(t('logFrameReady', S.frames.days), 'ok');
+  
+  var classBusy = {}, teacherBusy = {};
+  
+  if (S.lessons.length === 0) {
+      var teacherMap = {};
+      S.teachers.forEach(function(t){ teacherMap[t.name] = t; });
+      function teacherAvail(name, day, period){
+        var t = teacherMap[name]; if (!t) return false;
+        var a = t.days && t.days[day]; if (!a || !a.available) return false;
+        if (period < a.from || period > a.to) return false;
+        if (period > maxPeriodsForDay(day)) return false;
+        return true;
+      }
+      
+      var groups = {};
+      S.assignments.forEach(function(a){
+        if (!a.teacher || !a.className || !a.subject) return;
+        var key = a.teacher + '|' + a.className + '|' + a.subject + '|' + (a.room || '');
+        if (!groups[key]) groups[key] = { teacher: a.teacher, className: a.className, subject: a.subject, room: a.room || '', count: 0 };
+        groups[key].count += (a.hours || 1);
+      });
+      
+      var groupList = Object.keys(groups).map(function(k){ return groups[k]; });
+      groupList.sort(function(a, b){ return b.count - a.count; });
+      
+      var lessons = [], unassigned = [];
+      for (var gi = 0; gi < groupList.length; gi++){
+        var g = groupList[gi];
+        var dayOrder = [];
+        for (var dd = 1; dd <= S.frames.days; dd++) dayOrder.push(dd);
+        dayOrder.sort(function(a, b){ return countDay(classBusy, g.className, a) - countDay(classBusy, g.className, b); });
+        for (var hi = 0; hi < g.count; hi++){
+          var placed = false;
+          for (var di = 0; di < dayOrder.length && !placed; di++){
+            var day = dayOrder[di]; var maxP = maxPeriodsForDay(day);
+            for (var p = 1; p <= maxP; p++){
+              if (!teacherAvail(g.teacher, day, p)) continue;
+              if (isBusy(classBusy, g.className, day, p)) continue;
+              if (isBusy(teacherBusy, g.teacher, day, p)) continue;
+              markBusy(classBusy, g.className, day, p); markBusy(teacherBusy, g.teacher, day, p);
+              lessons.push({ day: day, period: p, className: g.className, subject: g.subject, teacher: g.teacher, room: g.room || '', nearbyDuties: [] });
+              placed = true; break;
+            }
+          }
+          if (!placed) unassigned.push({ className: g.className, subject: g.subject, teacher: g.teacher, reason: 'Brak miejsca' });
+        }
+      }
+      S.lessons = lessons;
+      S.unassigned = unassigned;
+      log(t('logPlannedLessons', lessons.length, unassigned.length), unassigned.length ? 'warn' : 'ok');
+  } else {
+      log("Plan lekcji wczytany z pliku. Pomijam układanie od zera.", "ok");
+      S.lessons.forEach(function(l){
+          markBusy(teacherBusy, l.teacher, l.day, l.period);
+          markBusy(classBusy, l.className, l.day, l.period);
+      });
+  }
+
+  var lessonsBySlot = {};
+  S.lessons.forEach(function(l){ var k = l.day + '_' + l.period; if (!lessonsBySlot[k]) lessonsBySlot[k] = []; lessonsBySlot[k].push(l); });
+  
+  var roomToDuties = {};
+  S.duties.forEach(function(duty){
+    String(duty.rooms || '').split(',').map(function(s){ return s.trim(); }).filter(Boolean).forEach(function(r){
+      if (!roomToDuties[r]) roomToDuties[r] = [];
+      roomToDuties[r].push(duty.code);
+    });
+  });
+
+  var duties = [], shortfalls = [], dutyLoad = {};
+  S.teachers.forEach(function(t){ dutyLoad[t.name] = 0; });
+  
+  S.duties.forEach(function(duty){
+    if (!duty.name) return;
+    var days = parseRange(duty.days) || [1,2,3,4,5];
+    var periods = parseRange(duty.periods) || [1,2,3,4,5,6,7,8];
+    var needed = +duty.count || 1;
+    var dutyRooms = String(duty.rooms || '').split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+    var hasRoomFilter = dutyRooms.length > 0;
+    
+    days.forEach(function(day){
+      if (day > S.frames.days) return;
+      var maxP = maxPeriodsForDay(day);
+      periods.forEach(function(period){
+        if (period > maxP) return;
+        var used = {}, got = 0;
+        for (var i = 0; i < needed; i++){
+          var nearCandidates = [];
+          var allLessons = lessonsBySlot[day + '_' + period] || [];
+          allLessons.forEach(function(l){
+            if (used[l.teacher]) return;
+            if (!isBusy(teacherBusy, l.teacher, day, period)) return;
+            if (hasRoomFilter && dutyRooms.indexOf(l.room) === -1) return;
+            if (!hasRoomFilter) return;
+            nearCandidates.push(l.teacher);
+          });
+          var chosen = null, cameFromRoom = '';
+          if (nearCandidates.length){
+            nearCandidates.sort(function(a, b){ return (dutyLoad[a]||0) - (dutyLoad[b]||0); });
+            chosen = nearCandidates[0];
+            var L = allLessons.find(function(l){ return l.teacher === chosen; });
+            cameFromRoom = L ? L.room : '';
+          }
+          if (!chosen){
+            var fallback = [];
+            for (var ti = 0; ti < S.teachers.length; ti++){
+              var t = S.teachers[ti];
+              if (used[t.name]) continue;
+              if (!teacherAvail(t.name, day, period)) continue;
+              if (isBusy(teacherBusy, t.name, day, period)) continue;
+              fallback.push(t.name);
+            }
+            if (fallback.length){
+              fallback.sort(function(a, b){ return (dutyLoad[a]||0) - (dutyLoad[b]||0); });
+              chosen = fallback[0];
+            }
+          }
+          if (!chosen) break;
+          markBusy(teacherBusy, chosen, day, period);
+          duties.push({ day: day, period: period, code: duty.code, name: duty.name, teacher: chosen, fromRoom: cameFromRoom });
+          dutyLoad[chosen] = (dutyLoad[chosen] || 0) + 1;
+          used[chosen] = true; got++;
+        }
+        if (got < needed) shortfalls.push({ day: day, period: period, name: duty.name, got: got, needed: needed });
+      });
+    });
+  });
+  
+  S.dutyAssign = duties;
+  S.shortfalls = shortfalls;
+  S.load = {}; S.lessons.forEach(function(l){ S.load[l.teacher] = (S.load[l.teacher]||0) + 1; });
+  S.dutyLoad = dutyLoad;
+  
+  log(t('logPlannedDuties', duties.length, shortfalls.length), shortfalls.length ? 'warn' : 'ok');
+  renderResults(); switchTab('run');
+}
+
+function buildLessonTable(lessons){
+  var html = '<table><thead><tr><th class="period">' + t('thLesson') + '</th>';
+  for (var d = 1; d <= S.frames.days; d++) html += '<th>' + i18n[currentLang].dayShort[d-1] + '</th>';
+  html += '</tr></thead><tbody>';
+  var maxP = 0; for (var d2 = 1; d2 <= S.frames.days; d2++) maxP = Math.max(maxP, maxPeriodsForDay(d2));
+  for (var p = 1; p <= maxP; p++){
+    var starts = []; for (var d3 = 1; d3 <= S.frames.days; d3++){ var tr = periodTimeRange(d3, p); if (tr) starts.push(tr.start); }
+    var uniform = starts.length > 0 && starts.every(function(s){ return s === starts[0]; });
+    html += '<tr><td class="period"><div class="period-num">' + p + '</div>' + (uniform ? '<div class="period-time">' + starts[0] + '</div>' : '') + '</td>';
+    for (var d4 = 1; d4 <= S.frames.days; d4++){
+      if (p > maxPeriodsForDay(d4)){ html += '<td class="out-of-range">—</td>'; continue; }
+      var cell = lessons.filter(function(l){ return l.day === d4 && l.period === p; });
+      if (!cell.length){ html += '<td class="empty"></td>'; continue; }
+      html += '<td>';
+      cell.forEach(function(l){
+        html += '<div class="lesson"><div class="subject">' + esc(l.subject) + '</div>';
+        html += '<div class="info"><span class="cls">' + esc(l.className) + '</span> <span>' + esc(l.teacher) + '</span></div>';
+        if (l.room) html += '<div class="room">' + esc(l.room) + '</div>';
+        html += '</div>';
+      });
+      html += '</td>';
+    }
+    html += '</tr>';
+  }
+  return html + '</tbody></table>';
+}
+function buildDutyTable(assignments, viewMode){
+  var html = '<table><thead><tr><th class="period">' + t('thLesson') + '</th>';
+  for (var d = 1; d <= S.frames.days; d++) html += '<th>' + i18n[currentLang].dayShort[d-1] + '</th>';
+  html += '</tr></thead><tbody>';
+  var maxP = 0; for (var d2 = 1; d2 <= S.frames.days; d2++) maxP = Math.max(maxP, maxPeriodsForDay(d2));
+  for (var p = 1; p <= maxP; p++){
+    var starts = []; for (var d3 = 1; d3 <= S.frames.days; d3++){ var tr = periodTimeRange(d3, p); if (tr) starts.push(tr.start); }
+    var uniform = starts.length > 0 && starts.every(function(s){ return s === starts[0]; });
+    html += '<tr><td class="period"><div class="period-num">' + p + '</div>' + (uniform ? '<div class="period-time">' + starts[0] + '</div>' : '') + '</td>';
+    for (var d4 = 1; d4 <= S.frames.days; d4++){
+      if (p > maxPeriodsForDay(d4)){ html += '<td class="out-of-range">—</td>'; continue; }
+      var cell = assignments.filter(function(a){ return a.day === d4 && a.period === p; });
+      if (!cell.length){ html += '<td class="empty"></td>'; continue; }
+      var grouped = {};
+      cell.forEach(function(a){ if (!grouped[a.code]) grouped[a.code] = { code: a.code, name: a.name, teachers: [] }; grouped[a.code].teachers.push(a.teacher); });
+      html += '<td>';
+      Object.keys(grouped).forEach(function(k){
+        var g = grouped[k];
+        html += '<div class="duty"><div class="point"><span class="code">' + esc(g.code) + '</span> ' + esc(g.name) + '</div>';
+        if (viewMode === 'all') html += '<div class="teachers">' + g.teachers.map(esc).join(', ') + '</div>';
+        html += '</div>';
+      });
+      html += '</td>';
+    }
+    html += '</tr>';
+  }
+  return html + '</tbody></table>';
+}
+
+var TC_HEADER_HTML = '<div class="tc-header" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;margin-bottom:20px;border-bottom:2px solid #e2e8f0"><div style="display:flex;flex-direction:column"><div style="display:flex;align-items:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5B041" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:10px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span style="font-size:1.6rem;font-weight:900;color:#0B192C;letter-spacing:-.5px;line-height:1">Teach<span style="color:#F5B041">Crate</span></span></div><span style="font-size:.75rem;color:#64748b;font-weight:800;margin-top:4px;margin-left:38px;text-transform:uppercase;letter-spacing:1px">Digital Tools for Inspired Teaching</span></div><div><a href="https://teachcrate.com" target="_blank" style="font-size:.9rem;color:#0B192C;text-decoration:none;font-weight:800;border-bottom:2px solid #F5B041;padding-bottom:2px">teachcrate.com</a></div></div>';
+
+var TT_CSS = '.tt-wrap{font-family:"Nunito",sans-serif;color:#2C3E50}.tt-wrap .page{margin-bottom:24px}.tt-wrap .page:last-child{margin-bottom:0}.tt-wrap h1{font-size:1.3rem;margin:0 0 4px;color:#0B192C;font-weight:900}.tt-wrap .meta{color:#64748b;margin-bottom:14px;font-size:.85rem;font-weight:700}.tt-wrap table{width:100%;border-collapse:collapse;font-size:.85rem}.tt-wrap th{background:#F1F5F9;padding:10px;text-align:center;font-weight:800;color:#0B192C;border:1px solid #E2E8F0}.tt-wrap td{border:1px solid #E2E8F0;padding:6px;vertical-align:top}.tt-wrap .period{background:#F8FAFC;text-align:center;padding:10px;font-weight:800;color:#0B192C;width:80px}.tt-wrap .period-num{font-size:.9rem}.tt-wrap .period-time{display:block;font-size:.75rem;color:#64748b;font-weight:600;margin-top:4px}.tt-wrap .lesson{background:#FFFBEB;border-left:4px solid #F5B041;border-radius:6px;padding:8px}.tt-wrap .lesson .subject{font-weight:900;color:#0B192C;font-size:.9rem;line-height:1.2}.tt-wrap .lesson .info{color:#0B192C;font-size:.8rem;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-weight:700}.tt-wrap .lesson .cls{background:#0B192C;color:#fff;padding:2px 6px;border-radius:4px;font-weight:800;font-size:.75rem}.tt-wrap .lesson .room{display:inline-block;background:#fff;color:#0B192C;padding:2px 6px;border-radius:4px;font-size:.75rem;margin-top:4px;font-weight:800;border:1px solid #E2E8F0}.tt-wrap .duty{background:#F0FDF4;border-left:4px solid #22C55E;border-radius:6px;padding:8px;margin-bottom:4px}.tt-wrap .duty .point{font-weight:900;color:#166534;font-size:.85rem}.tt-wrap .duty .code{display:inline-block;background:#166534;color:#fff;padding:0 5px;border-radius:3px;font-size:.7rem;font-weight:800;margin-right:4px}.tt-wrap .duty .teachers{color:#14532D;font-size:.8rem;margin-top:2px;font-weight:700}.tt-wrap .empty{background:#F8FAFC}.tt-wrap .out-of-range{background:#F8FAFC;opacity:.3;text-align:center;color:#cbd5e1}@media print{.tt-wrap{padding:0}.tt-wrap .page{page-break-after:always}.tt-wrap .page:last-child{page-break-after:auto}body{margin:0;padding:0}}';
+
+function wrapHTMLPage(title, content){
+  return '<!DOCTYPE html><html lang="' + currentLang + '"><head><meta charset="UTF-8"><title>' + esc(title) + '</title>'
+    + '<style>body{font-family:"Nunito",sans-serif;margin:20px;background:#FDFBF7;padding:20px}.page{background:#fff;padding:24px;border-radius:12px;max-width:1100px;margin:0 auto 20px;box-shadow:0 4px 10px rgba(0,0,0,.05);border:1px solid #E2E8F0}@media print{body{background:#fff;padding:0;margin:0;background-image:none}.page{box-shadow:none;margin:0;border-radius:0;padding:10px;border:none}}' + TT_CSS + '</style></head><body class="tt-wrap">' + content + '</body></html>';
+}
+function exportLessonsHTMLAll(){
+  var classes = []; var seen = {};
+  S.lessons.forEach(function(l){ if (!seen[l.className]){ seen[l.className] = true; classes.push(l.className); } });
+  classes.sort();
+  var pages = classes.map(function(cls){
+    var classLessons = S.lessons.filter(function(l){ return l.className === cls; });
+    return '<div class="page">' + TC_HEADER_HTML + '<h1>' + t('exportPlanTitle') + ' — ' + t('exportClass') + ' ' + esc(cls) + '</h1>'
+      + '<div class="meta">' + t('exportLessonsCount', classLessons.length) + '</div>'
+      + buildLessonTable(classLessons) + '</div>';
+  }).join('');
+  return wrapHTMLPage(t('exportPlanTitle'), pages);
+}
+function exportLessonsHTMLForTeacher(teacherName){
+  var tLessons = S.lessons.filter(function(l){ return l.teacher === teacherName; });
+  var content = '<div class="page">' + TC_HEADER_HTML + '<h1>' + t('exportPlanTitle') + ' — ' + esc(teacherName) + '</h1>'
+    + '<div class="meta">' + t('exportLessonsCount', tLessons.length) + '</div>'
+    + buildLessonTable(tLessons) + '</div>';
+  return wrapHTMLPage(t('exportPlanTitle') + ' — ' + teacherName, content);
+}
+function exportDutiesHTMLAll(){
+  var content = '<div class="page">' + TC_HEADER_HTML + '<h1>' + t('exportDutiesTitle') + ' — ' + t('pDAll') + '</h1>'
+    + '<div class="meta">' + t('exportDutiesCount', S.dutyAssign.length) + '</div>'
+    + buildDutyTable(S.dutyAssign, 'all') + '</div>';
+  return wrapHTMLPage(t('exportDutiesTitle'), content);
+}
+function exportDutiesHTMLForTeacher(teacherName){
+  var tDuties = S.dutyAssign.filter(function(d){ return d.teacher === teacherName; });
+  var content = '<div class="page">' + TC_HEADER_HTML + '<h1>' + t('exportDutiesTitle') + ' — ' + esc(teacherName) + '</h1>'
+    + '<div class="meta">' + t('exportDutiesCount', tDuties.length) + '</div>'
+    + buildDutyTable(tDuties, 'teacher') + '</div>';
+  return wrapHTMLPage(t('exportDutiesTitle') + ' — ' + teacherName, content);
+}
+
+function downloadPDF(htmlString, filename){
+  if (typeof html2pdf === 'undefined'){ alert('PDF library not loaded.'); return; }
+  const opt = { margin: 0.3, filename: filename, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' } };
+  const wrapper = document.createElement('div'); wrapper.innerHTML = htmlString;
+  const page = wrapper.querySelector('.page');
+  page.style.background = '#fff'; page.style.padding = '20px'; page.style.boxShadow = 'none'; page.style.width = '1000px';
+  html2pdf().set(opt).from(page).save();
+}
+
+var previewTab = 'lessons-class';
+var previewClassSel = null;
+var previewTeacherSel = null;
+function setPreviewTab(tab){
+  previewTab = tab;
+  document.querySelectorAll('#preview-tabs .sec').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-preview-tab') === tab); b.style.background = b.getAttribute('data-preview-tab') === tab ? 'var(--navy)' : '#E2E8F0'; b.style.color = b.getAttribute('data-preview-tab') === tab ? '#fff' : 'var(--navy)'; });
+  renderGraphicPreview();
+}
+function renderGraphicPreview(){
+  var container = document.getElementById('preview-graphic');
+  var controls = document.getElementById('preview-controls');
+  if (!S.lessons.length && !S.dutyAssign.length){ container.innerHTML = t('rNoResults'); controls.style.display = 'none'; return; }
+  if (previewTab === 'lessons-class'){
+    var classes = []; var seen = {};
+    S.lessons.forEach(function(l){ if (!seen[l.className]){ seen[l.className] = true; classes.push(l.className); } });
+    classes.sort();
+    if (!classes.length){ container.innerHTML = '—'; controls.style.display = 'none'; return; }
+    var sel = previewClassSel && classes.indexOf(previewClassSel) > -1 ? previewClassSel : classes[0];
+    previewClassSel = sel; controls.style.display = 'block';
+    controls.innerHTML = '<label style="display:inline-block;width:auto;margin:0 8px 0 0;font-weight:800;font-size:.85rem;color:var(--navy)">' + t('lblClass') + ':</label>'
+      + '<select onchange="previewClassSel=this.value;renderGraphicPreview()" style="width:auto;padding:6px 12px;font-size:.9rem;border:2px solid var(--border);border-radius:8px;font-weight:700">'
+      + classes.map(function(c){ return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>';
+    var clsLessons = S.lessons.filter(function(l){ return l.className === sel; });
+    container.innerHTML = '<div>' + TC_HEADER_HTML + '<h1>' + t('exportPlanTitle') + ' — ' + t('exportClass') + ' ' + esc(sel) + '</h1>'
+      + '<div class="meta">' + t('exportLessonsCount', clsLessons.length) + '</div>' + buildLessonTable(clsLessons) + '</div>';
+  }
+  else if (previewTab === 'lessons-teacher'){
+    var teachers = []; var seenT = {};
+    S.lessons.forEach(function(l){ if (!seenT[l.teacher]){ seenT[l.teacher] = true; teachers.push(l.teacher); } });
+    teachers.sort();
+    if (!teachers.length){ container.innerHTML = '—'; controls.style.display = 'none'; return; }
+    var selT = previewTeacherSel && teachers.indexOf(previewTeacherSel) > -1 ? previewTeacherSel : teachers[0];
+    previewTeacherSel = selT; controls.style.display = 'block';
+    controls.innerHTML = '<label style="display:inline-block;width:auto;margin:0 8px 0 0;font-weight:800;font-size:.85rem;color:var(--navy)">' + t('lblTeacher') + ':</label>'
+      + '<select onchange="previewTeacherSel=this.value;renderGraphicPreview()" style="width:auto;padding:6px 12px;font-size:.9rem;border:2px solid var(--border);border-radius:8px;font-weight:700">'
+      + teachers.map(function(t){ return '<option' + (t === selT ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>';
+    var tLessons = S.lessons.filter(function(l){ return l.teacher === selT; });
+    container.innerHTML = '<div>' + TC_HEADER_HTML + '<h1>' + t('exportPlanTitle') + ' — ' + esc(selT) + '</h1>'
+      + '<div class="meta">' + t('exportLessonsCount', tLessons.length) + '</div>' + buildLessonTable(tLessons) + '</div>';
+  }
+  else if (previewTab === 'duties-all'){
+    controls.style.display = 'none';
+    container.innerHTML = '<div>' + TC_HEADER_HTML + '<h1>' + t('exportDutiesTitle') + ' — ' + t('pDAll') + '</h1>'
+      + '<div class="meta">' + t('exportDutiesCount', S.dutyAssign.length) + '</div>' + buildDutyTable(S.dutyAssign, 'all') + '</div>';
+  }
+}
+
+var dlLessonTeacherSel = null;
+var dlDutyTeacherSel = null;
+
+function renderResults(){
+  var dlVals = Object.values(S.dutyLoad);
+  var minD = dlVals.length ? Math.min.apply(null, dlVals) : 0;
+  var maxD = dlVals.length ? Math.max.apply(null, dlVals) : 0;
+  document.getElementById('stats').innerHTML =
+    '<span class="stat">' + t('tabAssign') + ': <b>' + S.lessons.length + '</b></span>'
+    + '<span class="stat">' + t('tabDuties') + ': <b>' + S.dutyAssign.length + '</b></span>'
+    + '<span class="stat">Unassigned: <b>' + S.unassigned.length + '</b></span>'
+    + '<span class="stat">Shortfalls: <b>' + S.shortfalls.length + '</b></span>';
+  renderDownloads();
+  renderGraphicPreview();
+}
+
+function renderDownloads(){
+  var dl = document.getElementById('downloads'); dl.innerHTML = '';
+  if (!S.lessons.length && !S.dutyAssign.length){ dl.innerHTML = '<div class="list-empty">' + t('rNoResults') + '</div>'; return; }
+
+  var zipBox = document.createElement('div');
+  zipBox.style.cssText = 'background:var(--navy);color:#fff;padding:16px 20px;border-radius:12px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid var(--gold)';
+  zipBox.innerHTML = '<div><h3 style="margin:0 0 4px;font-size:1.1rem;font-weight:900;color:var(--gold)">📦 ' + t('dlAllZip') + '</h3></div>'
+    + '<button type="button" style="background:var(--gold);color:var(--navy);padding:10px 18px;border-radius:10px;font-weight:900;cursor:pointer;border:none" onclick="downloadAllZip(this)">' + t('dlBtnZip') + '</button>';
+  dl.appendChild(zipBox);
+
+  if (S.lessons.length){
+    var ls = document.createElement('div'); ls.className = 'dl-section';
+    ls.innerHTML = '<div class="dl-section-head"><h3>📘 ' + t('dlSectionPlan') + '</h3><span class="badge">' + S.lessons.length + '</span></div>';
+    dl.appendChild(ls);
+
+    var row1 = document.createElement('div'); row1.className = 'dl-row';
+    row1.innerHTML = '<div class="dl-row-label">' + t('dlRowAllClasses') + '</div>';
+    row1.appendChild(makeDlBtn(t('dlBtnHTML'), function(){ download('plan_lekcji_cala.html', exportLessonsHTMLAll(), 'text/html'); }, 'highlight'));
+    row1.appendChild(makeDlBtn(t('dlBtnPDF'), function(){ downloadPDF(exportLessonsHTMLAll(), 'plan_lekcji_cala.pdf'); }, 'pdf'));
+    ls.appendChild(row1);
+
+    var lessonTeachers = getLessonTeachers();
+    if (lessonTeachers.length){
+      var row2 = document.createElement('div'); row2.className = 'dl-row';
+      row2.innerHTML = '<div class="dl-row-label">' + t('dlRowTeacher') + '</div>';
+
+      var sel = document.createElement('select');
+      lessonTeachers.forEach(function(t){ var o = document.createElement('option'); o.value = t; o.textContent = t; if (t === dlLessonTeacherSel) o.selected = true; sel.appendChild(o); });
+      if (!dlLessonTeacherSel || lessonTeachers.indexOf(dlLessonTeacherSel) === -1) { dlLessonTeacherSel = lessonTeachers[0]; sel.value = dlLessonTeacherSel; }
+      sel.onchange = function(){ dlLessonTeacherSel = this.value; };
+      row2.appendChild(sel);
+
+      row2.appendChild(makeDlBtn(t('dlBtnHTML'), function(){
+        var t = dlLessonTeacherSel; download('lekcje_' + safeName(t) + '.html', exportLessonsHTMLForTeacher(t), 'text/html');
+      }, 'highlight'));
+      row2.appendChild(makeDlBtn(t('dlBtnPDF'), function(){
+        var t = dlLessonTeacherSel; downloadPDF(exportLessonsHTMLForTeacher(t), 'lekcje_' + safeName(t) + '.pdf');
+      }, 'pdf'));
+      row2.appendChild(makeDlBtn(t('dlBtnCSV'), function(){
+        var t = dlLessonTeacherSel; var rows = S.lessons.filter(function(l){ return l.teacher === t; });
+        download('lekcje_' + safeName(t) + '.csv', exportLessonsCSVFor(rows), 'text/csv');
+      }, ''));
+      ls.appendChild(row2);
+    }
+
+    var row3 = document.createElement('div'); row3.className = 'dl-row';
+    row3.innerHTML = '<div class="dl-row-label">' + t('dlRowOther') + '</div>';
+    var details = document.createElement('details');
+    details.innerHTML = '<summary style="cursor:pointer;font-size:.85rem;color:var(--navy);font-weight:800;padding:4px 0">CSV / ICS / XML</summary>';
+    var a1 = document.createElement('a'); a1.className = 'dl-btn'; a1.textContent = '📊 plan_lekcji.csv'; a1.onclick = function(e){ e.preventDefault(); download('plan_lekcji.csv', exportLessonsCSV(), 'text/csv'); }; details.appendChild(a1);
+    var a2 = document.createElement('a'); a2.className = 'dl-btn'; a2.textContent = '📅 plan_lekcji.ics'; a2.onclick = function(e){ e.preventDefault(); download('plan_lekcji.ics', exportICS(), 'text/calendar'); }; details.appendChild(a2);
+    var a3 = document.createElement('a'); a3.className = 'dl-btn'; a3.textContent = '🔗 plan.xml (Librus)'; a3.onclick = function(e){ e.preventDefault(); download('plan_asc.xml', exportAscXML(), 'application/xml'); }; details.appendChild(a3);
+    row3.appendChild(details); ls.appendChild(row3);
+  }
+
+  if (S.dutyAssign.length){
+    var ds = document.createElement('div'); ds.className = 'dl-section';
+    ds.innerHTML = '<div class="dl-section-head"><h3>🛡️ ' + t('dlSectionDuties') + '</h3><span class="badge">' + S.dutyAssign.length + '</span></div>';
+    dl.appendChild(ds);
+
+    var row4 = document.createElement('div'); row4.className = 'dl-row';
+    row4.innerHTML = '<div class="dl-row-label">' + t('dlRowAllPoints') + '</div>';
+    row4.appendChild(makeDlBtn(t('dlBtnHTML'), function(){ download('dyzury_cala.html', exportDutiesHTMLAll(), 'text/html'); }, 'highlight'));
+    row4.appendChild(makeDlBtn(t('dlBtnPDF'), function(){ downloadPDF(exportDutiesHTMLAll(), 'dyzury_cala.pdf'); }, 'pdf'));
+    ds.appendChild(row4);
+
+    var dutyTeachers = getDutyTeachers();
+    if (dutyTeachers.length){
+      var row5 = document.createElement('div'); row5.className = 'dl-row';
+      row5.innerHTML = '<div class="dl-row-label">' + t('dlRowTeacher') + '</div>';
+
+      var sel2 = document.createElement('select');
+      dutyTeachers.forEach(function(t){ var o = document.createElement('option'); o.value = t; o.textContent = t; if (t === dlDutyTeacherSel) o.selected = true; sel2.appendChild(o); });
+      if (!dlDutyTeacherSel || dutyTeachers.indexOf(dlDutyTeacherSel) === -1) { dlDutyTeacherSel = dutyTeachers[0]; sel2.value = dlDutyTeacherSel; }
+      sel2.onchange = function(){ dlDutyTeacherSel = this.value; };
+      row5.appendChild(sel2);
+
+      row5.appendChild(makeDlBtn(t('dlBtnHTML'), function(){
+        var t = dlDutyTeacherSel; download('dyzury_' + safeName(t) + '.html', exportDutiesHTMLForTeacher(t), 'text/html');
+      }, 'highlight'));
+      row5.appendChild(makeDlBtn(t('dlBtnPDF'), function(){
+        var t = dlDutyTeacherSel; downloadPDF(exportDutiesHTMLForTeacher(t), 'dyzury_' + safeName(t) + '.pdf');
+      }, 'pdf'));
+      row5.appendChild(makeDlBtn(t('dlBtnCSV'), function(){
+        var t = dlDutyTeacherSel; var rows = S.dutyAssign.filter(function(d){ return d.teacher === t; });
+        download('dyzury_' + safeName(t) + '.csv', exportDutiesCSVFor(rows), 'text/csv');
+      }, ''));
+      ds.appendChild(row5);
+    }
+
+    var row6 = document.createElement('div'); row6.className = 'dl-row';
+    row6.innerHTML = '<div class="dl-row-label">' + t('dlRowOther') + '</div>';
+    var details2 = document.createElement('details');
+    details2.innerHTML = '<summary style="cursor:pointer;font-size:.85rem;color:var(--navy);font-weight:800;padding:4px 0">CSV</summary>';
+    var b1 = document.createElement('a'); b1.className = 'dl-btn'; b1.textContent = '📊 dyzury_zbiorcze.csv'; b1.onclick = function(e){ e.preventDefault(); download('dyzury_zbiorcze.csv', exportDutiesCSV(), 'text/csv'); }; details2.appendChild(b1);
+    var b2 = document.createElement('a'); b2.className = 'dl-btn'; b2.textContent = '⚖️ obciazenie.csv'; b2.onclick = function(e){ e.preventDefault(); download('obciazenie.csv', exportLoadCSV(), 'text/csv'); }; details2.appendChild(b2);
+    row6.appendChild(details2); ds.appendChild(row6);
+  }
+}
+
+function makeDlBtn(label, onclick, styleClass){
+  var a = document.createElement('a');
+  a.href = '#'; a.className = 'dl-btn ' + (styleClass || '');
+  a.textContent = label; a.onclick = function(e){ e.preventDefault(); onclick(); };
+  return a;
+}
+function safeName(t){ return String(t || '').replace(/[^a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, '_'); }
+function getLessonTeachers(){ var arr = [], seen = {}; S.lessons.forEach(function(l){ if (!seen[l.teacher]){ seen[l.teacher] = true; arr.push(l.teacher); } }); return arr.sort(); }
+function getDutyTeachers(){ var arr = [], seen = {}; S.dutyAssign.forEach(function(d){ if (!seen[d.teacher]){ seen[d.teacher] = true; arr.push(d.teacher); } }); return arr.sort(); }
+
+async function downloadAllZip(btn){
+  if (typeof JSZip === 'undefined'){ alert('JSZip error'); return; }
+  var oldText = btn.textContent; btn.textContent = '⏳...'; btn.disabled = true;
+  try {
+    var zip = new JSZip();
+    if (S.lessons.length){
+      var planFolder = zip.folder('plan_lekcji');
+      planFolder.file('plan_lekcji_cala.html', exportLessonsHTMLAll());
+      getLessonTeachers().forEach(function(t){ planFolder.file('lekcje_' + safeName(t) + '.html', exportLessonsHTMLForTeacher(t)); });
+      var planData = planFolder.folder('dane');
+      planData.file('plan_lekcji.csv', exportLessonsCSV());
+      planData.file('plan_lekcji.ics', exportICS());
+      planData.file('plan_asc.xml', exportAscXML());
+      getLessonTeachers().forEach(function(t){ var rows = S.lessons.filter(function(l){ return l.teacher === t; }); planData.file('lekcje_' + safeName(t) + '.csv', exportLessonsCSVFor(rows)); });
+    }
+    if (S.dutyAssign.length){
+      var dutyFolder = zip.folder('dyzury');
+      dutyFolder.file('dyzury_cala.html', exportDutiesHTMLAll());
+      getDutyTeachers().forEach(function(t){ dutyFolder.file('dyzury_' + safeName(t) + '.html', exportDutiesHTMLForTeacher(t)); });
+      var dutyData = dutyFolder.folder('dane');
+      dutyData.file('dyzury_zbiorcze.csv', exportDutiesCSV());
+      dutyData.file('obciazenie.csv', exportLoadCSV());
+      getDutyTeachers().forEach(function(t){ var rows = S.dutyAssign.filter(function(d){ return d.teacher === t; }); dutyData.file('dyzury_' + safeName(t) + '.csv', exportDutiesCSVFor(rows)); });
+    }
+    var blob = await zip.generateAsync({type: 'blob'});
+    var u = URL.createObjectURL(blob); var a = document.createElement('a');
+    a.href = u; a.download = 'plany_lekcji_i_dyzury.zip'; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(u); }, 1000);
+  } catch(e) { alert('ZIP error: ' + e.message); }
+  finally { btn.textContent = oldText; btn.disabled = false; }
+}
+
+function csvOf(rows){ return Papa.unparse(rows, { delimiter: ';' }); }
+function download(fn, content, mime){
+  var prefix = mime.indexOf('csv') > -1 ? '\uFEFF' : '';
+  var b = new Blob([prefix + content], { type: mime + ';charset=utf-8' });
+  var u = URL.createObjectURL(b); var a = document.createElement('a');
+  a.href = u; a.download = fn; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(u); }, 500);
+}
+function exportLessonsCSV(){ return csvOf([['dzien','okres','klasa','przedmiot','nauczyciel','sala','bliskie_dyzury']].concat(S.lessons.map(function(l){ return [l.day, l.period, l.className, l.subject, l.teacher, l.room || '', (l.nearbyDuties||[]).join(',')]; }))); }
+function exportLessonsCSVFor(rows){ return csvOf([['dzien','okres','klasa','przedmiot','nauczyciel','sala','bliskie_dyzury']].concat(rows.map(function(l){ return [l.day, l.period, l.className, l.subject, l.teacher, l.room || '', (l.nearbyDuties||[]).join(',')]; }))); }
+function exportDutiesCSV(){ return exportDutiesCSVFor(S.dutyAssign); }
+function exportDutiesCSVFor(rows){ return csvOf([['dzien','okres','kod','punkt','nauczyciel','z_sali']].concat(rows.map(function(d){ return [d.day, d.period, d.code, d.name, d.teacher, d.fromRoom || '']; }))); }
+function exportLoadCSV(){
+  var all = {}; Object.keys(S.load).forEach(function(k){ all[k] = true; }); Object.keys(S.dutyLoad).forEach(function(k){ all[k] = true; });
+  var rows = [['nauczyciel','lekcje','dyzury','razem']];
+  Object.keys(all).sort().forEach(function(t){ var l = S.load[t] || 0, d = S.dutyLoad[t] || 0; rows.push([t, l, d, l + d]); });
+  return csvOf(rows);
+}
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function fmtICS(d){ return d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + pad2(d.getMinutes()) + '00'; }
+function exportICS(){
+  var today = new Date(); var dow = today.getDay(); var toMon = dow === 1 ? 0 : (8 - dow) % 7;
+  var mon = new Date(today); mon.setDate(today.getDate() + toMon); mon.setHours(0,0,0,0);
+  var lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gen//PL','CALSCALE:GREGORIAN'];
+  function pushEvent(day, period, summary, desc, location){
+    var frame = getScheduleForDay(day); var starts = computeStarts(frame);
+    var slot = starts[period - 1]; if (!slot) return;
+    var date = new Date(mon); date.setDate(mon.getDate() + (day - 1));
+    var start = new Date(date); start.setHours(0, slot.start, 0, 0);
+    var end = new Date(date); end.setHours(0, slot.start + slot.duration, 0, 0);
+    lines.push('BEGIN:VEVENT','UID:' + Math.random().toString(36).slice(2) + '@gen','DTSTAMP:' + fmtICS(new Date()),
+      'DTSTART:' + fmtICS(start),'DTEND:' + fmtICS(end),'SUMMARY:' + summary,'DESCRIPTION:' + desc,
+      location ? 'LOCATION:' + location : '','END:VEVENT');
+  }
+  S.lessons.forEach(function(l){ pushEvent(l.day, l.period, '[L] ' + l.subject + ' (' + l.className + ')', l.teacher, l.room || ''); });
+  S.dutyAssign.forEach(function(d){ pushEvent(d.day, d.period, '[D] ' + d.name, d.teacher, d.fromRoom || ''); });
+  lines.push('END:VCALENDAR');
+  return lines.filter(Boolean).join('\r\n');
+}
+function exportAscXML(){
+  var lessons = S.lessons; var classes = [], teachers = [], subjects = [];
+  var cSeen = {}, tSeen = {}, sSeen = {};
+  lessons.forEach(function(l){
+    if (!cSeen[l.className]){ cSeen[l.className] = true; classes.push(l.className); }
+    if (!tSeen[l.teacher]){ tSeen[l.teacher] = true; teachers.push(l.teacher); }
+    if (!sSeen[l.subject]){ sSeen[l.subject] = true; subjects.push(l.subject); }
+  });
+  var cid = {}, tid = {}, sid = {};
+  classes.forEach(function(n,i){ cid[n] = i+1; }); teachers.forEach(function(n,i){ tid[n] = i+1; }); subjects.forEach(function(n,i){ sid[n] = i+1; });
+  function e(s){ return String(s).replace(/[<>&"']/g, function(c){ return { '<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;' }[c]; }); }
+  var groups = {};
+  lessons.forEach(function(l){
+    var k = l.className + '|' + l.subject + '|' + l.teacher;
+    if (!groups[k]) groups[k] = { c: cid[l.className], s: sid[l.subject], t: tid[l.teacher], periods: [] };
+    groups[k].periods.push(l.day + '-' + l.period);
+  });
+  var x = '<?xml version="1.0" encoding="UTF-8"?>\n<asc_timetables>\n';
+  x += '  <classes options="" columns="id,name">\n'; classes.forEach(function(n){ x += '    <class id="' + cid[n] + '" name="' + e(n) + '" />\n'; }); x += '  </classes>\n  <teachers options="" columns="id,name">\n';
+  teachers.forEach(function(n){ x += '    <teacher id="' + tid[n] + '" name="' + e(n) + '" />\n'; }); x += '  </teachers>\n  <subjects options="" columns="id,name">\n';
+  subjects.forEach(function(n){ x += '    <subject id="' + sid[n] + '" name="' + e(n) + '" />\n'; }); x += '  </subjects>\n  <classsubjects options="" columns="classid,subjectid,teacherid,periodsperweek">\n';
+  Object.keys(groups).forEach(function(k){ var g = groups[k]; x += '    <classsubject classid="' + g.c + '" subjectid="' + g.s + '" teacherid="' + g.t + '" periodsperweek="' + g.periods.length + '" />\n'; });
+  x += '  </classsubjects>\n  <lessons options="" columns="classids,subjectid,teacherids,periods">\n';
+  Object.keys(groups).forEach(function(k){ var g = groups[k]; x += '    <lesson classids="' + g.c + '" subjectid="' + g.s + '" teacherids="' + g.t + '" periods="' + g.periods.join(',') + '" />\n'; });
+  x += '  </lessons>\n</asc_timetables>\n';
+  return x;
+}
+
+function boot(){
+  try {
+    loadState();
+    if (!S.frames.uniform || !S.frames.uniform.periods || !S.frames.uniform.periods.length){
+      S.frames.uniform = { start: '08:00', periods: defaultPeriods(8) };
+    }
+    if (!S.frames.uniform.start) S.frames.uniform.start = '08:00';
+    if (S.frames.mode === 'per-day' && Object.keys(S.frames.perDay).length === 0){
+      for (var d = 1; d <= 7; d++) S.frames.perDay[d] = JSON.parse(JSON.stringify(S.frames.uniform));
+    }
+    S.frames.currentDay = S.frames.currentDay || 1;
+    setLang(currentLang);
+  } catch (e) { console.error('Boot error:', e); }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+</script>
+</body>
+</html>

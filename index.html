@@ -229,6 +229,28 @@
         .grade-row .grade-val { flex: 1.5; font-weight: 800; color: var(--navy); }
         .grade-row .grade-weight { flex: 1; background: #F1F5F9; color: #64748B; font-size: 0.9rem; }
 
+        /* ==================== EKOSYSTEM ==================== */
+        .ecosystem-section {
+            max-width: 1200px;
+            margin: 4rem auto 2rem;
+            padding: 0 1.5rem;
+        }
+        .ecosystem-card {
+            border-top: 4px solid var(--navy);
+            box-shadow: 0 4px 10px rgba(11, 25, 44, 0.05);
+        }
+        .ecosystem-card .card-title {
+            font-size: 1.4rem;
+            color: var(--navy);
+            margin-bottom: 0.5rem;
+        }
+        .ecosystem-card .btn {
+            text-decoration: none;
+            text-align: center;
+            display: block;
+            margin-top: auto;
+        }
+
         /* ==================== SEO CONTENT ==================== */
         .seo-section {
             background: #FFFFFF;
@@ -450,6 +472,42 @@
         </div>
     </main>
 
+    <!-- NOWA SEKCJA: GENERATOR PLANÓW I DYŻURÓW -->
+    <section class="ecosystem-section" style="margin-top: 2rem;">
+        <h2 class="section-title" id="planning" data-i18n="sec_planning">Planning & Admin</h2>
+        <div class="grid">
+            <div class="card ecosystem-card" style="grid-column: 1 / -1; border-top: 6px solid var(--gold); background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 100%); text-align: center; padding: 3rem 2rem;">
+                <div class="card-title" style="font-size: 2rem; color: var(--navy); margin-bottom: 1rem;" data-i18n="tool_gen_title">Smart Lesson & Duty Generator</div>
+                <p class="desc" style="font-size: 1.2rem; max-width: 700px; margin: 0 auto 2rem; font-weight: 600;" data-i18n="tool_gen_desc">Create perfectly balanced school timetables and duty schedules in minutes. Export to PDF, Excel, or Librus. 100% free.</p>
+                <a href="generator.html" class="btn" style="text-decoration: none; display: inline-block; width: auto; padding: 1.2rem 3rem; font-size: 1.3rem; font-weight: 900; margin-top: 0; box-shadow: 0 6px 0 var(--gold-dark);" data-i18n="btn_open_gen">Launch Generator</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEKCJA: NASZA SIEĆ EDUKACYJNA -->
+    <section class="ecosystem-section">
+        <h2 class="section-title">Our Educational Network</h2>
+        <div class="grid">
+            <div class="card ecosystem-card">
+                <div class="card-title">CTX Library</div>
+                <p class="desc">A comprehensive digital library providing context, resources, and curated materials for modern education.</p>
+                <a href="https://ctxlibrary.com" target="_blank" rel="noopener" class="btn btn-secondary">Visit ctxlibrary.com</a>
+            </div>
+            
+            <div class="card ecosystem-card">
+                <div class="card-title">EnglishABC</div>
+                <p class="desc">Our dedicated English language learning platform, tailored for international students and educators.</p>
+                <a href="https://englishabc.uk" target="_blank" rel="noopener" class="btn btn-secondary">Visit englishabc.uk</a>
+            </div>
+            
+            <div class="card ecosystem-card">
+                <div class="card-title">BuyAlla</div>
+                <p class="desc">A premium digital marketplace for educators to buy and sell high-quality teaching resources and materials.</p>
+                <a href="https://buyalla.com" target="_blank" rel="noopener" class="btn btn-secondary">Visit buyalla.com</a>
+            </div>
+        </div>
+    </section>
+
     <!-- SEKCJA SEO (Treść dla robotów i użytkowników) -->
     <section class="seo-section">
         <div class="seo-content">
@@ -509,7 +567,7 @@
         // ============ 3. SŁOWNIK TŁUMACZEŃ ============
         const translations = {
             en: {
-                sec_time: "Time Management", sec_class: "Classroom Management", sec_assess: "Assessment & Grading",
+                sec_time: "Time Management", sec_class: "Classroom Management", sec_assess: "Assessment & Grading", sec_planning: "Planning & Admin",
                 tool_timer_title: "Classroom Timer", tool_timer_desc: "A clear countdown for any activity. Beeps when done.", tool_timer_custom: "Custom (min)", tool_timer_set: "Set",
                 btn_reset: "Reset", btn_start: "Start", btn_pause: "Pause", btn_resume: "Resume",
                 tool_pomo_title: "Pomodoro Focus", tool_pomo_desc: "25 minutes of work, 5 minutes of rest. Perfect for deep focus.", tool_pomo_status: "Status:", tool_pomo_completed: "Completed:", phase_work: "WORK", phase_break: "BREAK",
@@ -520,11 +578,12 @@
                 tool_grade_title: "Quick Grades", tool_grade_desc: "Type grades and weights. Leave weight empty for standard (1). Updates live.", tool_grade_avg: "Average", ph_grade: "Grade", ph_weight: "Weight",
                 tool_quiz_title: "Quiz Score", tool_quiz_desc: "Turn correct answers into a percentage instantly.", tool_quiz_correct: "Correct", tool_quiz_total: "Total", tool_quiz_score: "Score",
                 tool_text_title: "Text Analyzer", tool_text_desc: "Paste a text to see reading time and word count.", tool_text_placeholder: "Paste text here...", tool_text_words: "Words", tool_text_read: "Read Time",
+                tool_gen_title: "Smart Lesson & Duty Generator", tool_gen_desc: "Create perfectly balanced school timetables and duty schedules in minutes. Export to PDF, Excel, or Librus.", btn_open_gen: "Launch Generator",
                 pro_title: "Unlock TeachCrate Pro", pro_desc: "Coming soon — extra magic for teachers who want to save even more time.", pro_f1: "Export to PDF", pro_f2: "Save Multiple Rosters", pro_f3: "AI Lesson Planner", pro_f4: "Custom Branding", pro_btn: "Join the Waitlist",
                 footer_text: "Built for teachers, by teachers · All data stays safely on your device."
             },
             pl: {
-                sec_time: "Zarządzanie Czasem", sec_class: "Zarządzanie Klasą", sec_assess: "Oceny i Sprawdziany",
+                sec_time: "Zarządzanie Czasem", sec_class: "Zarządzanie Klasą", sec_assess: "Oceny i Sprawdziany", sec_planning: "Planowanie i Administracja",
                 tool_timer_title: "Minutnik", tool_timer_desc: "Wyraźny odliczający czas dla każdej aktywności. Dzwoni na koniec.", tool_timer_custom: "Własny (min)", tool_timer_set: "Ustaw",
                 btn_reset: "Resetuj", btn_start: "Start", btn_pause: "Pauza", btn_resume: "Wznów",
                 tool_pomo_title: "Skupienie Pomodoro", tool_pomo_desc: "25 minut pracy, 5 minut odpoczynku. Idealne do głębokiej pracy.", tool_pomo_status: "Status:", tool_pomo_completed: "Ukończono:", phase_work: "PRACA", phase_break: "PRZERWA",
@@ -535,11 +594,12 @@
                 tool_grade_title: "Średnia Ocen", tool_grade_desc: "Wpisz oceny i wagi. Puste wagi traktowane są jako 1. Wynik na żywo.", tool_grade_avg: "Średnia", ph_grade: "Ocena", ph_weight: "Waga",
                 tool_quiz_title: "Wynik Sprawdzianu", tool_quiz_desc: "Zamień poprawne odpowiedzi na procenty.", tool_quiz_correct: "Poprawne", tool_quiz_total: "Razem", tool_quiz_score: "Wynik",
                 tool_text_title: "Analiza Tekstu", tool_text_desc: "Wklej tekst, aby zobaczyć czas czytania i liczbę słów.", tool_text_placeholder: "Wklej tekst tutaj...", tool_text_words: "Słowa", tool_text_read: "Czas czytania",
+                tool_gen_title: "Inteligentny Generator Planów i Dyżurów", tool_gen_desc: "Stwórz idealnie zbalansowany plan lekcji i grafik dyżurów w kilka minut. Eksportuj do PDF, Excel lub Librusa.", btn_open_gen: "Uruchom Generator",
                 pro_title: "Odblokuj TeachCrate Pro", pro_desc: "Już wkrótce — dodatkowa magia dla nauczycieli, którzy chcą oszczędzać jeszcze więcej czasu.", pro_f1: "Eksport do PDF", pro_f2: "Zapis wielu list", pro_f3: "Planowanie lekcji AI", pro_f4: "Własny branding", pro_btn: "Zapisz się na listę",
                 footer_text: "Stworzone dla nauczycieli, przez nauczycieli · Wszystkie dane są bezpieczne na Twoim urządzeniu."
             },
             es: {
-                sec_time: "Gestión del Tiempo", sec_class: "Gestión del Aula", sec_assess: "Evaluación y Calificaciones",
+                sec_time: "Gestión del Tiempo", sec_class: "Gestión del Aula", sec_assess: "Evaluación y Calificaciones", sec_planning: "Planificación y Administración",
                 tool_timer_title: "Temporizador", tool_timer_desc: "Una cuenta regresiva clara para cualquier actividad.", tool_timer_custom: "Personalizado (min)", tool_timer_set: "Fijar",
                 btn_reset: "Reiniciar", btn_start: "Iniciar", btn_pause: "Pausar", btn_resume: "Reanudar",
                 tool_pomo_title: "Enfoque Pomodoro", tool_pomo_desc: "25 minutos de trabajo, 5 de descanso.", tool_pomo_status: "Estado:", tool_pomo_completed: "Completado:", phase_work: "TRABAJO", phase_break: "DESCANSO",
@@ -550,11 +610,12 @@
                 tool_grade_title: "Notas Rápidas", tool_grade_desc: "Escribe notas y pesos. Deja el peso vacío para (1). Se actualiza en vivo.", tool_grade_avg: "Promedio", ph_grade: "Nota", ph_weight: "Peso",
                 tool_quiz_title: "Puntuación de Prueba", tool_quiz_desc: "Convierte respuestas correctas en porcentaje.", tool_quiz_correct: "Correctas", tool_quiz_total: "Total", tool_quiz_score: "Puntuación",
                 tool_text_title: "Analizador de Texto", tool_text_desc: "Pega un texto para ver el tiempo de lectura.", tool_text_placeholder: "Pega el texto aquí...", tool_text_words: "Palabras", tool_text_read: "Tiempo de lectura",
+                tool_gen_title: "Generador de Horarios y Guardias", tool_gen_desc: "Crea horarios escolares y guardias en minutos. Exporta a PDF, Excel o Librus.", btn_open_gen: "Abrir Generador",
                 pro_title: "Desbloquear TeachCrate Pro", pro_desc: "Muy pronto — magia extra para ahorrar más tiempo.", pro_f1: "Exportar a PDF", pro_f2: "Guardar múltiples listas", pro_f3: "Planificador de IA", pro_f4: "Marca personalizada", pro_btn: "Unirse a la lista",
                 footer_text: "Hecho para profesores, por profesores · Los datos están seguros en tu dispositivo."
             },
             fr: {
-                sec_time: "Gestion du Temps", sec_class: "Gestion de Classe", sec_assess: "Évaluation et Notes",
+                sec_time: "Gestion du Temps", sec_class: "Gestion de Classe", sec_assess: "Évaluation et Notes", sec_planning: "Planification & Administration",
                 tool_timer_title: "Minuteur", tool_timer_desc: "Un compte à rebours clair pour toute activité.", tool_timer_custom: "Personnalisé (min)", tool_timer_set: "Régler",
                 btn_reset: "Réinitialiser", btn_start: "Démarrer", btn_pause: "Pause", btn_resume: "Reprendre",
                 tool_pomo_title: "Focus Pomodoro", tool_pomo_desc: "25 minutes de travail, 5 minutes de repos.", tool_pomo_status: "Statut:", tool_pomo_completed: "Terminé:", phase_work: "TRAVAIL", phase_break: "PAUSE",
@@ -565,11 +626,12 @@
                 tool_grade_title: "Notes Rapides", tool_grade_desc: "Tapez les notes et les coefficients. Laissez vide pour (1).", tool_grade_avg: "Moyenne", ph_grade: "Note", ph_weight: "Coef",
                 tool_quiz_title: "Score de Quiz", tool_quiz_desc: "Convertissez les bonnes réponses en pourcentage.", tool_quiz_correct: "Correct", tool_quiz_total: "Total", tool_quiz_score: "Score",
                 tool_text_title: "Analyseur de Texte", tool_text_desc: "Collez un texte pour voir le temps de lecture.", tool_text_placeholder: "Collez le texte ici...", tool_text_words: "Mots", tool_text_read: "Temps de lecture",
+                tool_gen_title: "Générateur d'Emplois du Temps", tool_gen_desc: "Créez des emplois du temps et des plannings de surveillance en quelques minutes.", btn_open_gen: "Ouvrir le Générateur",
                 pro_title: "Débloquer TeachCrate Pro", pro_desc: "Bientôt disponible — magie supplémentaire pour gagner du temps.", pro_f1: "Export PDF", pro_f2: "Sauvegarder listes", pro_f3: "Planificateur IA", pro_f4: "Image de marque", pro_btn: "Rejoindre la liste",
                 footer_text: "Fait pour les enseignants, par des enseignants · Données sécurisées."
             },
             pt: {
-                sec_time: "Gestão do Tempo", sec_class: "Gestão da Sala", sec_assess: "Avaliação e Notas",
+                sec_time: "Gestão do Tempo", sec_class: "Gestão da Sala", sec_assess: "Avaliação e Notas", sec_planning: "Planejamento e Administração",
                 tool_timer_title: "Cronômetro", tool_timer_desc: "Contagem regressiva clara para qualquer atividade.", tool_timer_custom: "Personalizado (min)", tool_timer_set: "Definir",
                 btn_reset: "Redefinir", btn_start: "Iniciar", btn_pause: "Pausar", btn_resume: "Retomar",
                 tool_pomo_title: "Foco Pomodoro", tool_pomo_desc: "25 min de trabalho, 5 min de descanso.", tool_pomo_status: "Status:", tool_pomo_completed: "Concluído:", phase_work: "TRABALHO", phase_break: "PAUSA",
@@ -580,11 +642,12 @@
                 tool_grade_title: "Notas Rápidas", tool_grade_desc: "Digite notas e pesos. Deixe o peso vazio para (1).", tool_grade_avg: "Média", ph_grade: "Nota", ph_weight: "Peso",
                 tool_quiz_title: "Pontuação do Quiz", tool_quiz_desc: "Transforme acertos em porcentagem.", tool_quiz_correct: "Acertos", tool_quiz_total: "Total", tool_quiz_score: "Pontos",
                 tool_text_title: "Analisador de Texto", tool_text_desc: "Cole um texto para ver o tempo de leitura.", tool_text_placeholder: "Cole o texto aqui...", tool_text_words: "Palavras", tool_text_read: "Tempo de leitura",
+                tool_gen_title: "Gerador de Horários e Plantões", tool_gen_desc: "Crie horários escolares e plantões em minutos. Exporte para PDF, Excel ou Librus.", btn_open_gen: "Abrir Gerador",
                 pro_title: "Desbloquear TeachCrate Pro", pro_desc: "Em breve — magia extra para economizar tempo.", pro_f1: "Exportar para PDF", pro_f2: "Salvar listas", pro_f3: "Planejador de IA", pro_f4: "Marca personalizada", pro_btn: "Entrar na lista",
                 footer_text: "Feito para professores, por professores · Dados seguros."
             },
             de: {
-                sec_time: "Zeitmanagement", sec_class: "Klassenführung", sec_assess: "Bewertung & Noten",
+                sec_time: "Zeitmanagement", sec_class: "Klassenführung", sec_assess: "Bewertung & Noten", sec_planning: "Planung & Verwaltung",
                 tool_timer_title: "Timer", tool_timer_desc: "Ein klarer Countdown für jede Aktivität.", tool_timer_custom: "Eigene (Min)", tool_timer_set: "Setzen",
                 btn_reset: "Zurücksetzen", btn_start: "Start", btn_pause: "Pause", btn_resume: "Fortsetzen",
                 tool_pomo_title: "Pomodoro-Fokus", tool_pomo_desc: "25 Minuten Arbeit, 5 Minuten Pause.", tool_pomo_status: "Status:", tool_pomo_completed: "Abgeschlossen:", phase_work: "ARBEIT", phase_break: "PAUSE",
@@ -595,6 +658,7 @@
                 tool_grade_title: "Schnelle Noten", tool_grade_desc: "Noten und Gewichte eingeben. Gewicht leer lassen für (1).", tool_grade_avg: "Durchschnitt", ph_grade: "Note", ph_weight: "Gewicht",
                 tool_quiz_title: "Quiz-Ergebnis", tool_quiz_desc: "Richtige Antworten in Prozent umwandeln.", tool_quiz_correct: "Richtig", tool_quiz_total: "Gesamt", tool_quiz_score: "Ergebnis",
                 tool_text_title: "Text-Analyse", tool_text_desc: "Text einfügen, um Lesezeit und Wörter zu sehen.", tool_text_placeholder: "Text hier einfügen...", tool_text_words: "Wörter", tool_text_read: "Lesezeit",
+                tool_gen_title: "Stundenplan- & Aufsichtsgenerator", tool_gen_desc: "Erstellen Sie in wenigen Minuten Stundenpläne und Aufsichtspläne. Export als PDF, Excel oder Librus.", btn_open_gen: "Generator Öffnen",
                 pro_title: "TeachCrate Pro Freischalten", pro_desc: "Demnächst — extra Magie für Lehrer, die Zeit sparen wollen.", pro_f1: "PDF-Export", pro_f2: "Listen speichern", pro_f3: "KI-Planer", pro_f4: "Eigenes Branding", pro_btn: "Auf die Warteliste",
                 footer_text: "Von Lehrern für Lehrer gemacht · Alle Daten bleiben auf Ihrem Gerät."
             }
