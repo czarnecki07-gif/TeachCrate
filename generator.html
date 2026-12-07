@@ -31,19 +31,16 @@ h1{font-size:1.4rem;margin:0;display:flex;align-items:center;gap:8px;color:var(-
 .lang-btn{border:0;background:transparent;padding:6px 12px;border-radius:6px;font-size:.85rem;cursor:pointer;font-weight:800;color:#64748b}
 .lang-btn.active{background:#fff;color:var(--navy);box-shadow:0 2px 4px rgba(0,0,0,.1)}
 
-/* 3 KARTY WYBORU (MNIEJSZE) */
+/* 3 KARTY WYBORU */
 .choice-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;margin-bottom:24px}
 .choice-card{background:#fff;border-radius:12px;padding:16px 20px;text-align:center;cursor:pointer;transition:transform 0.2s, box-shadow 0.2s;box-shadow:0 4px 8px rgba(11,25,44,.05);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden}
 .choice-card:hover{transform:translateY(-3px);box-shadow:0 8px 16px rgba(11,25,44,0.1)}
 .choice-card h3{margin:10px 0 6px;font-size:1.1rem;font-weight:900;color:var(--navy)}
 .choice-card p{margin:0 0 16px;font-size:.85rem;line-height:1.4;font-weight:600;color:#64748b;flex-grow:1}
-
-/* Kolory pasków na górze kart */
 .card-stripe{position:absolute;top:0;left:0;width:100%;height:4px}
 .stripe-navy{background:var(--navy)}
 .stripe-gold{background:var(--gold)}
 .stripe-gray{background:#94a3b8}
-
 .choice-icon{width:48px;height:48px;margin-bottom:6px}
 .btn-action{background:transparent;border:2px solid var(--navy);padding:8px 14px;border-radius:6px;font-weight:900;font-size:.85rem;cursor:pointer;transition:0.1s;width:100%;color:var(--navy)}
 .btn-action:hover{background:#F8FAFC}
@@ -118,27 +115,31 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
 .tt-wrap td{border:1px solid var(--border);padding:6px;vertical-align:top}
 .tt-wrap .period{background:#F8FAFC;text-align:center;padding:10px;font-weight:800;color:var(--navy);width:80px}
 .tt-wrap .period-time{display:block;font-size:.75rem;color:#64748b;font-weight:600;margin-top:4px}
-.tt-wrap .lesson{background:#FFFBEB;border-left:4px solid var(--gold);border-radius:6px;padding:8px}
+.tt-wrap .lesson{background:#FFFBEB;border-left:4px solid var(--gold);border-radius:6px;padding:8px;cursor:pointer;transition:0.1s;}
+.tt-wrap .lesson:hover{box-shadow:0 0 0 2px var(--gold);}
 .tt-wrap .lesson .subject{font-weight:900;color:var(--navy);font-size:.9rem;line-height:1.2}
 .tt-wrap .lesson .info{color:var(--navy);font-size:.8rem;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
 .tt-wrap .lesson .cls{background:var(--navy);color:#fff;padding:2px 6px;border-radius:4px;font-weight:800;font-size:.75rem}
 .tt-wrap .lesson .room{display:inline-block;background:#fff;color:var(--navy);padding:2px 6px;border-radius:4px;font-size:.75rem;margin-top:4px;font-weight:800;border:1px solid var(--border)}
-.tt-wrap .duty{background:#F0FDF4;border-left:4px solid #22C55E;border-radius:6px;padding:8px;margin-bottom:4px}
+.tt-wrap .duty{background:#F0FDF4;border-left:4px solid #22C55E;border-radius:6px;padding:8px;margin-bottom:4px;cursor:pointer;transition:0.1s;}
+.tt-wrap .duty:hover{box-shadow:0 0 0 2px #22C55E;}
 .tt-wrap .duty .point{font-weight:900;color:#166534;font-size:.85rem}
 .tt-wrap .duty .teachers{color:#14532D;font-size:.8rem;margin-top:2px;font-weight:700}
 .tt-wrap .empty{background:#F8FAFC}
 .tt-wrap .out-of-range{background:#F8FAFC;opacity:.3;text-align:center;color:#cbd5e1}
 
-/* MODAL (INSTRUKCJA) */
+/* MODAL (INSTRUKCJA & EDYCJA) */
 .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(11,25,44,0.7);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
 .modal-overlay.active{display:flex}
-.modal-box{background:#fff;border-radius:16px;max-width:650px;width:100%;padding:30px;box-shadow:0 10px 30px rgba(0,0,0,0.2);position:relative;max-height:90vh;overflow-y:auto;border-top:6px solid var(--gold)}
+.modal-box{background:#fff;border-radius:16px;max-width:750px;width:100%;padding:30px;box-shadow:0 10px 30px rgba(0,0,0,0.2);position:relative;max-height:90vh;overflow-y:auto;border-top:6px solid var(--gold)}
 .modal-close{position:absolute;top:15px;right:20px;background:none;border:0;font-size:1.5rem;cursor:pointer;color:#64748b}
 .modal-box h2{color:var(--navy);font-size:1.5rem;margin:0 0 20px;font-weight:900;border-bottom:2px solid var(--border);padding-bottom:10px;display:inline-block}
 .step{margin-bottom:20px;display:flex;gap:15px}
 .step-num{background:var(--navy);color:var(--gold);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0;font-size:1.1rem}
 .step-content h4{margin:0 0 5px;color:var(--navy);font-size:1.05rem;font-weight:800}
-.step-content p{margin:0;color:#475569;font-size:.9rem;line-height:1.5;font-weight:600}
+.step-content p, .step-content ul{margin:0;color:#475569;font-size:.9rem;line-height:1.5;font-weight:600;padding-left:0;}
+.step-content ul { margin-top: 5px; padding-left: 20px; }
+.step-content li { margin-bottom: 5px; }
 
 @media print{.tt-wrap{padding:0}.tt-wrap .page{page-break-after:always}.tt-wrap .page:last-child{page-break-after:auto}body{background:#fff;padding:0;margin:0;background-image:none}.top-bar,.card,.choice-grid,.tabs{display:none!important}}
 </style>
@@ -151,7 +152,7 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
         <h1><span class="tc-logo">Teach<span class="tc-gold">Crate</span></span> <span data-i18n="appTitle" style="font-size:1.2rem;color:#64748b;font-weight:700;border-left:2px solid #E2E8F0;padding-left:20px;margin-left:10px">Generator Planów</span></h1>
     </div>
     <div style="display:flex;align-items:center;gap:16px">
-        <button class="btn-help" onclick="toggleModal(true)">❓ <span data-i18n="btnHelp">Instrukcja</span></button>
+        <button class="btn-help" onclick="toggleModal('helpModal', true)">❓ <span data-i18n="btnHelp">Instrukcja</span></button>
         <div class="lang-switch">
           <button class="lang-btn active" id="lang-pl" onclick="setLang('pl')">PL</button>
           <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
@@ -161,7 +162,6 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
 
   <!-- 3 KARTY WYBORU -->
   <div class="choice-grid">
-      <!-- KARTA 1 -->
       <div class="choice-card">
           <div class="card-stripe stripe-navy"></div>
           <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="#0B192C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -177,7 +177,6 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
           <input type="file" id="file-xml" accept=".xml,.csv" style="display:none" onchange="importXMLFile(event)">
       </div>
 
-      <!-- KARTA 2 -->
       <div class="choice-card">
           <div class="card-stripe stripe-gold"></div>
           <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="#D68910" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -196,7 +195,6 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
           </div>
       </div>
 
-      <!-- KARTA 3 -->
       <div class="choice-card">
           <div class="card-stripe stripe-gray"></div>
           <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -217,7 +215,6 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
   <button type="button" class="tab" data-tab="run" onclick="switchTab('run')" data-i18n="tabRun">5. Generuj</button>
 </nav>
 
-<!-- PANEL 1: RAMY -->
 <section class="panel active" id="p-frames">
   <div class="card">
     <h2 data-i18n="frameModeTitle">Tryb ram</h2>
@@ -267,7 +264,6 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
   </div>
 </section>
 
-<!-- PANEL 2: NAUCZYCIELE -->
 <section class="panel" id="p-teachers">
   <div class="card">
     <h2 data-i18n="tAddTitle">Dodaj nauczyciela ręcznie</h2>
@@ -282,7 +278,6 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
   </div>
 </section>
 
-<!-- PANEL 3: PRZYDZIAŁY -->
 <section class="panel" id="p-assign">
   <div class="card">
     <h2 data-i18n="aAddTitle">Dodaj przydział ręcznie</h2>
@@ -301,7 +296,6 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
   </div>
 </section>
 
-<!-- PANEL 4: DYŻURY -->
 <section class="panel" id="p-duties">
   <div class="card">
     <h2 data-i18n="dAddTitle">Dodaj punkt dyżuru ręcznie</h2>
@@ -321,7 +315,6 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
   </div>
 </section>
 
-<!-- PANEL 5: GENERUJ -->
 <section class="panel" id="p-run">
   <div class="card">
     <h2 data-i18n="rGenTitle">Generowanie</h2>
@@ -341,6 +334,7 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
       <button type="button" class="sec sm" data-preview-tab="lessons-teacher" onclick="setPreviewTab('lessons-teacher')" data-i18n="pTTeacher">Nauczyciel</button>
       <button type="button" class="sec sm" data-preview-tab="duties-all" onclick="setPreviewTab('duties-all')" data-i18n="pDAll">Dyżury</button>
     </div>
+    <div class="hint" style="font-size:.85rem;padding:8px 12px;margin-bottom:12px;background:#F0FDF4;border-left-color:#22C55E;color:#166534" data-i18n="editHint">💡 Kliknij dowolną lekcję lub dyżur na podglądzie, aby zmienić nauczyciela (np. w przypadku zastępstwa).</div>
     <div id="preview-controls" style="display:none;margin-bottom:12px"></div>
     <div id="preview-graphic" class="tt-wrap">Brak danych — kliknij Generuj.</div>
   </div>
@@ -351,34 +345,99 @@ button.del:active{box-shadow:0 0 0 #FCA5A5}
 </section>
 </div>
 
-<!-- MODAL INSTRUKCJA -->
+<!-- MODAL: INSTRUKCJA (ROZBUDOWANA) -->
 <div class="modal-overlay" id="helpModal">
     <div class="modal-box">
-        <button class="modal-close" onclick="toggleModal(false)">×</button>
-        <h2 data-i18n="helpTitle">Jak to działa?</h2>
+        <button class="modal-close" onclick="toggleModal('helpModal', false)">×</button>
+        <h2 data-i18n="helpTitle">Instrukcja dla administratora</h2>
         
+        <div style="margin-bottom:20px;font-size:.95rem;font-weight:600;color:#475569;" data-i18n="helpIntro">
+            Witaj w Generatorze TeachCrate. To narzędzie pomoże Ci ułożyć plan lekcji, grafik dyżurów, a także doraźnie zarządzać zastępstwami (np. podczas zwolnienia lekarskiego).
+        </div>
+
         <div class="step">
             <div class="step-num">1</div>
             <div class="step-content">
-                <h4 data-i18n="helpStep1Title">Wybierz opcję (karty na górze)</h4>
-                <p data-i18n="helpStep1Desc">Jeśli masz plan z Librusa/aSc – kliknij granatową kartę. Jeśli masz dane w Excelu – kliknij złotą. Jeśli wpisujesz sam – szarą.</p>
+                <h4 data-i18n="helpStep1Title">Wybierz, skąd pobierzesz dane</h4>
+                <ul>
+                    <li><b data-i18n="helpStep1A_Title">Mam plan z systemu (XML):</b> <span data-i18n="helpStep1A_Desc">Wyeksportuj plan z Librusa (Narzędzia -> Eksport -> aSc XML) i wgraj. System odczyta nauczycieli, klasy i lekcje. Dyżury dodasz w zakładce "4. Dyżury".</span></li>
+                    <li><b data-i18n="helpStep1B_Title">Użyję szablonu Excel:</b> <span data-i18n="helpStep1B_Desc">Pobierz szablon, wypełnij 3 zakładki (Nauczyciele, Przydziały, Dyżury) i wgraj. System ułoży plan od zera.</span></li>
+                    <li><b data-i18n="helpStep1C_Title">Wpiszę ręcznie:</b> <span data-i18n="helpStep1C_Desc">Przejdź do zakładek 1-4 i wpisz dane w formularzach. System ułoży plan od zera.</span></li>
+                </ul>
             </div>
         </div>
-        
+
         <div class="step">
             <div class="step-num">2</div>
             <div class="step-content">
-                <h4 data-i18n="helpStep2Title">Uzupełnij braki</h4>
-                <p data-i18n="helpStep2Desc">Jeśli użyłeś granatowej karty (plan z systemu), Twój plan lekcji jest gotowy. Musisz tylko wejść w zakładkę "4. Dyżury", dodać punkty (np. Stołówka) i przypisać do nich sale.</p>
+                <h4 data-i18n="helpStep2Title">Ustawienia ram (Zakładka 1)</h4>
+                <p data-i18n="helpStep2Desc">Upewnij się, że godziny rozpoczęcia lekcji i długości przerw są zgodne z rzeczywistością. Domyślnie ustawione jest 8 lekcji po 45 minut z 5-minutowymi przerwami.</p>
             </div>
         </div>
 
         <div class="step">
             <div class="step-num">3</div>
             <div class="step-content">
-                <h4 data-i18n="helpStep3Title">Generuj i pobieraj</h4>
-                <p data-i18n="helpStep3Desc">Przejdź do zakładki "5. Generuj" i kliknij duży przycisk. System ułoży dyżury (i plan lekcji, jeśli go nie wgrałeś). Pobierzesz gotowe pliki PDF, HTML i CSV.</p>
+                <h4 data-i18n="helpStep3Title">Generowanie i analiza logów</h4>
+                <p data-i18n="helpStep3Desc">Kliknij duży przycisk "Generuj". W okienku "Log" zobaczysz, co się wydarzyło:</p>
+                <ul style="margin-top:8px;">
+                    <li><span style="color:#166534;font-weight:800;">Zielone</span> – wszystko poszło dobrze.</li>
+                    <li><span style="color:#B45309;font-weight:800;">Żółte</span> – ostrzeżenia (np. "Nie udało się przypisać 3 lekcji z powodu braku miejsca").</li>
+                    <li><span style="color:#B91C1C;font-weight:800;">Czerwone</span> – błędy (np. brak nauczycieli).</li>
+                </ul>
             </div>
+        </div>
+
+        <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+                <h4 data-i18n="helpStep4Title">Zastępstwa (Edycja w podglądzie)</h4>
+                <p data-i18n="helpStep4Desc">Kliknij dowolny kafelek lekcji lub dyżuru w podglądzie (zakładka 5). Otworzy się okno, w którym wybierzesz nowego nauczyciela. <b>System automatycznie pokaże tylko tych nauczycieli, którzy są tego dnia w szkole (mają inne lekcje) i mają wolne w tym konkretnym momencie.</b></p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-content">
+                <h4 data-i18n="helpStep5Title">Pobieranie plików</h4>
+                <ul>
+                    <li><b>.PDF / .HTML</b> – gotowe do wydruku lub wysłania nauczycielom.</li>
+                    <li><b>.CSV</b> – do otwarcia w Excelu (np. w celu dalszej edycji).</li>
+                    <li><b>.XML</b> – do zaimportowania z powrotem do Librusa/aSc.</li>
+                    <li><b>.ICS</b> – do zaimportowania do kalendarza (Google/Outlook).</li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="margin-top:30px;padding-top:20px;border-top:2px solid var(--border);">
+            <h3 style="color:var(--navy);font-size:1.1rem;margin-bottom:10px;" data-i18n="helpFaqTitle">Najczęstsze pytania (FAQ)</h3>
+            
+            <details style="margin-bottom:10px;cursor:pointer;">
+                <summary style="font-weight:800;color:var(--navy);" data-i18n="helpFaq1_Q">Dlaczego nauczyciel nie pojawia się na liście zastępców?</summary>
+                <p style="margin-top:8px;font-size:.9rem;color:#475569;" data-i18n="helpFaq1_A">System pokazuje tylko tych nauczycieli, którzy: 1) Tego dnia mają w szkole inne lekcje lub dyżury. 2) Nie mają w tym momencie żadnych zajęć. 3) Ich zdefiniowana dostępność (w zakładce 2) pozwala na uczenie w tej konkretnej godzinie.</p>
+            </details>
+
+            <details style="margin-bottom:10px;cursor:pointer;">
+                <summary style="font-weight:800;color:var(--navy);" data-i18n="helpFaq2_Q">Jak zmienić długość przerw między lekcjami?</summary>
+                <p style="margin-top:8px;font-size:.9rem;color:#475569;" data-i18n="helpFaq2_A">W zakładce "1. Ramy" możesz ustawić różne długości przerw dla każdej lekcji osobno (np. 5 min po 1. lekcji, 15 min po 3. lekcji).</p>
+            </details>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDYCJI (ZASTĘPSTWA) -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-box" style="max-width:450px;border-top-color:var(--navy)">
+        <button class="modal-close" onclick="toggleModal('editModal', false)">×</button>
+        <h2 data-i18n="editModalTitle">Zmień nauczyciela</h2>
+        <p style="margin:0 0 16px;font-weight:700;color:#475569" id="editModalInfo"></p>
+        
+        <label data-i18n="editModalLabel">Dostępni nauczyciele (wolni w tym czasie):</label>
+        <select id="editTeacherSelect" style="margin-bottom:20px;font-size:1rem;padding:12px"></select>
+        
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+            <button type="button" class="sec" onclick="toggleModal('editModal', false)" data-i18n="btnCancel">Anuluj</button>
+            <button type="button" class="add" style="background:var(--navy);color:#fff;box-shadow:0 4px 0 #000" onclick="saveEdit()" data-i18n="btnSave">Zapisz zmianę</button>
         </div>
     </div>
 </div>
@@ -410,10 +469,31 @@ const i18n = {
     dlAllZip: "Wszystko (ZIP)", dlBtnZip: "📦 Pobierz ZIP", dlSectionPlan: "Plan lekcji", dlSectionDuties: "Plan dyżurów",
     dlRowAllClasses: "Wszystkie klasy:", dlRowAllPoints: "Wszystkie punkty:", dlRowTeacher: "Nauczyciel:",
     dlBtnHTML: "📄 HTML", dlBtnPDF: "📄 PDF", dlBtnCSV: "📊 CSV", dlRowOther: "Inne:",
-    helpTitle: "Jak to działa?",
-    helpStep1Title: "Wybierz opcję (karty na górze)", helpStep1Desc: "Jeśli masz plan z Librusa/aSc – kliknij granatową kartę. Jeśli masz dane w Excelu – kliknij złotą. Jeśli wpisujesz sam – szarą.",
-    helpStep2Title: "Uzupełnij braki", helpStep2Desc: "Jeśli użyłeś granatowej karty (plan z systemu), Twój plan lekcji jest gotowy. Musisz tylko wejść w zakładkę '4. Dyżury', dodać punkty (np. Stołówka) i przypisać do nich sale.",
-    helpStep3Title: "Generuj i pobieraj", helpStep3Desc: "Przejdź do zakładki '5. Generuj' i kliknij duży przycisk. System ułoży dyżury (i plan lekcji, jeśli go nie wgrałeś). Pobierzesz gotowe pliki PDF, HTML i CSV."
+    editHint: "💡 Kliknij dowolną lekcję lub dyżur na podglądzie, aby zmienić nauczyciela (np. w przypadku zastępstwa).",
+    editModalTitle: "Zmień nauczyciela", editModalLabel: "Dostępni nauczyciele (wolni w tym czasie):", btnCancel: "Anuluj", btnSave: "Zapisz zmianę",
+    
+    // INSTRUKCJA
+    helpTitle: "Instrukcja dla administratora",
+    helpIntro: "Witaj w Generatorze TeachCrate. To narzędzie pomoże Ci ułożyć plan lekcji, grafik dyżurów, a także doraźnie zarządzać zastępstwami (np. podczas zwolnienia lekarskiego).",
+    helpStep1Title: "Wybierz, skąd pobierzesz dane",
+    helpStep1A_Title: "Mam plan z systemu (XML):",
+    helpStep1A_Desc: "Wyeksportuj plan z Librusa (Narzędzia -> Eksport -> aSc XML) i wgraj. System odczyta nauczycieli, klasy i lekcje. Dyżury dodasz w zakładce '4. Dyżury'.",
+    helpStep1B_Title: "Użyję szablonu Excel:",
+    helpStep1B_Desc: "Pobierz szablon, wypełnij 3 zakładki (Nauczyciele, Przydziały, Dyżury) i wgraj. System ułoży plan od zera.",
+    helpStep1C_Title: "Wpiszę ręcznie:",
+    helpStep1C_Desc: "Przejdź do zakładek 1-4 i wpisz dane w formularzach. System ułoży plan od zera.",
+    helpStep2Title: "Ustawienia ram (Zakładka 1)",
+    helpStep2Desc: "Upewnij się, że godziny rozpoczęcia lekcji i długości przerw są zgodne z rzeczywistością. Domyślnie ustawione jest 8 lekcji po 45 minut z 5-minutowymi przerwami.",
+    helpStep3Title: "Generowanie i analiza logów",
+    helpStep3Desc: "Kliknij duży przycisk 'Generuj'. W okienku 'Log' zobaczysz, co się wydarzyło:",
+    helpStep4Title: "Zastępstwa (Edycja w podglądzie)",
+    helpStep4Desc: "Kliknij dowolny kafelek lekcji lub dyżuru w podglądzie (zakładka 5). Otworzy się okno, w którym wybierzesz nowego nauczyciela. System automatycznie pokaże tylko tych nauczycieli, którzy są tego dnia w szkole (mają inne lekcje) i mają wolne w tym konkretnym momencie.",
+    helpStep5Title: "Pobieranie plików",
+    helpFaqTitle: "Najczęstsze pytania (FAQ)",
+    helpFaq1_Q: "Dlaczego nauczyciel nie pojawia się na liście zastępców?",
+    helpFaq1_A: "System pokazuje tylko tych nauczycieli, którzy: 1) Tego dnia mają w szkole inne lekcje lub dyżury. 2) Nie mają w tym momencie żadnych zajęć. 3) Ich zdefiniowana dostępność (w zakładce 2) pozwala na uczenie w tej konkretnej godzinie.",
+    helpFaq2_Q: "Jak zmienić długość przerw między lekcjami?",
+    helpFaq2_A: "W zakładce '1. Ramy' możesz ustawić różne długości przerw dla każdej lekcji osobno (np. 5 min po 1. lekcji, 15 min po 3. lekcji)."
   },
   en: {
     btnBack: "← Back", appTitle: "Lesson & Duty Generator", btnHelp: "Help",
@@ -440,10 +520,31 @@ const i18n = {
     dlAllZip: "Everything (ZIP)", dlBtnZip: "📦 Download ZIP", dlSectionPlan: "Lesson plan", dlSectionDuties: "Duty plan",
     dlRowAllClasses: "All classes:", dlRowAllPoints: "All points:", dlRowTeacher: "Teacher:",
     dlBtnHTML: "📄 HTML", dlBtnPDF: "📄 PDF", dlBtnCSV: "📊 CSV", dlRowOther: "Other:",
-    helpTitle: "How does it work?",
-    helpStep1Title: "Choose an option (cards above)", helpStep1Desc: "If you have a plan from Librus/aSc – click the navy card. If you have data in Excel – click the gold one. If typing manually – the gray one.",
-    helpStep2Title: "Fill in the gaps", helpStep2Desc: "If you used the navy card (plan from system), your timetable is ready. You just need to go to the '4. Duties' tab, add points (e.g., Cafeteria), and assign rooms to them.",
-    helpStep3Title: "Generate and download", helpStep3Desc: "Go to the '5. Generate' tab and click the big button. The system will arrange duties (and the timetable, if you didn't upload one). You'll download ready PDF, HTML, and CSV files."
+    editHint: "💡 Click any lesson or duty in the preview to change the teacher (e.g., for a substitute).",
+    editModalTitle: "Change teacher", editModalLabel: "Available teachers (free at this time):", btnCancel: "Cancel", btnSave: "Save change",
+
+    // INSTRUCTION
+    helpTitle: "Administrator Instruction",
+    helpIntro: "Welcome to the TeachCrate Generator. This tool will help you create timetables, duty schedules, and manage substitutions on the fly (e.g., during sick leave).",
+    helpStep1Title: "Choose your data source",
+    helpStep1A_Title: "I have a plan from a system (XML):",
+    helpStep1A_Desc: "Export your timetable from Librus (Tools -> Export -> aSc XML) and upload it. The system will read teachers, classes, and lessons. You will add duties in the '4. Duties' tab.",
+    helpStep1B_Title: "I'll use the Excel template:",
+    helpStep1B_Desc: "Download the template, fill in 3 sheets (Teachers, Assignments, Duties), and upload it. The system will build the plan from scratch.",
+    helpStep1C_Title: "I'll enter data manually:",
+    helpStep1C_Desc: "Go to tabs 1-4 and enter data in the forms. The system will build the plan from scratch.",
+    helpStep2Title: "Frame settings (Tab 1)",
+    helpStep2Desc: "Make sure the start times and break durations match reality. By default, there are 8 lessons of 45 minutes with 5-minute breaks.",
+    helpStep3Title: "Generation and log analysis",
+    helpStep3Desc: "Click the big 'Generate' button. In the 'Log' window, you will see what happened:",
+    helpStep4Title: "Substitutions (Editing in preview)",
+    helpStep4Desc: "Click any lesson or duty tile in the preview (tab 5). A window will open where you can select a new teacher. The system will automatically show only teachers who are in school that day (have other lessons) and are free at that specific moment.",
+    helpStep5Title: "Downloading files",
+    helpFaqTitle: "Frequently Asked Questions (FAQ)",
+    helpFaq1_Q: "Why is a teacher not showing up in the substitute list?",
+    helpFaq1_A: "The system only shows teachers who: 1) Are in school that day (have other lessons or duties). 2) Are free at that specific time. 3) Their defined availability (in tab 2) allows teaching at that specific hour.",
+    helpFaq2_Q: "How to change the length of breaks between lessons?",
+    helpFaq2_A: "In the '1. Frames' tab, you can set different break lengths for each lesson individually (e.g., 5 min after the 1st lesson, 15 min after the 3rd)."
   }
 };
 
@@ -468,8 +569,8 @@ function setLang(lang) {
   if (S.lessons.length || S.dutyAssign.length) renderResults();
 }
 
-function toggleModal(show) {
-    document.getElementById('helpModal').classList.toggle('active', show);
+function toggleModal(id, show) {
+    document.getElementById(id).classList.toggle('active', show);
 }
 
 window.switchTab = function(name){
@@ -478,7 +579,7 @@ window.switchTab = function(name){
   if (name === 'assign') refreshTeacherSelect();
 };
 
-var STORAGE_KEY = 'gen_v8';
+var STORAGE_KEY = 'gen_v9';
 var S = {
   frames: { days: 5, mode: 'uniform', uniform: { start: '08:00', periods: [] }, perDay: {}, currentDay: 1 },
   teachers: [], assignments: [], duties: [],
@@ -1104,6 +1205,87 @@ function generate(){
   renderResults(); switchTab('run');
 }
 
+// ============ EDYCJA RĘCZNA (ZASTĘPSTWA) ============
+var currentEdit = null;
+
+function openEditModal(type, day, period, key1, key2) {
+    currentEdit = { type, day, period, key1, key2 };
+    var info = document.getElementById('editModalInfo');
+    var select = document.getElementById('editTeacherSelect');
+    
+    var currentTeacher = "";
+    if (type === 'lesson') {
+        var l = S.lessons.find(x => x.day === day && x.period === period && x.className === key1 && x.subject === key2);
+        currentTeacher = l.teacher;
+        info.innerHTML = `<b>${i18n[currentLang].tabAssign}</b>: ${key2} (${key1})<br><span style="font-size:.85rem;font-weight:600;color:#64748b">Obecnie: ${currentTeacher}</span>`;
+    } else {
+        var d = S.dutyAssign.find(x => x.day === day && x.period === period && x.code === key1);
+        if (!d) {
+            var dutyDef = S.duties.find(x => x.code === key1);
+            info.innerHTML = `<b>${i18n[currentLang].tabDuties}</b>: ${dutyDef ? dutyDef.name : key1}<br><span style="font-size:.85rem;font-weight:600;color:#64748b">Brak przypisanego nauczyciela.</span>`;
+        } else {
+            currentTeacher = d.teacher;
+            info.innerHTML = `<b>${i18n[currentLang].tabDuties}</b>: ${d.name}<br><span style="font-size:.85rem;font-weight:600;color:#64748b">Obecnie: ${currentTeacher}</span>`;
+        }
+    }
+
+    // Filtrowanie kandydatów
+    var candidates = S.teachers.map(t => t.name).filter(function(tName) {
+        // 1. Czy jest wolny w tym czasie?
+        var busyLesson = S.lessons.some(l => l.teacher === tName && l.day === day && l.period === period);
+        var busyDuty = S.dutyAssign.some(x => x.teacher === tName && x.day === day && x.period === period);
+        if (busyLesson || busyDuty) return false;
+        
+        // 2. Czy jest tego dnia w szkole? (ma jakąkolwiek lekcję lub dyżur tego dnia)
+        var inSchool = S.lessons.some(l => l.teacher === tName && l.day === day) || S.dutyAssign.some(x => x.teacher === tName && x.day === day);
+        if (!inSchool) return false;
+        
+        // 3. Czy jego dostępność pozwala na tę godzinę?
+        var tDef = S.teachers.find(x => x.name === tName);
+        if (tDef && tDef.days[day]) {
+            var a = tDef.days[day];
+            if (!a.available || period < a.from || period > a.to) return false;
+        }
+        
+        return true;
+    });
+
+    if (candidates.length === 0) {
+        select.innerHTML = `<option value="">Brak dostępnych nauczycieli</option>`;
+    } else {
+        select.innerHTML = candidates.map(c => `<option value="${esc(c)}" ${c === currentTeacher ? 'selected' : ''}>${esc(c)}</option>`).join('');
+    }
+    
+    toggleModal('editModal', true);
+}
+
+function saveEdit() {
+    if (!currentEdit) return;
+    var newTeacher = document.getElementById('editTeacherSelect').value;
+    if (!newTeacher) return;
+
+    var { type, day, period, key1, key2 } = currentEdit;
+
+    if (type === 'lesson') {
+        var l = S.lessons.find(x => x.day === day && x.period === period && x.className === key1 && x.subject === key2);
+        if (l) l.teacher = newTeacher;
+    } else {
+        var d = S.dutyAssign.find(x => x.day === day && x.period === period && x.code === key1);
+        if (d) {
+            d.teacher = newTeacher;
+        } else {
+            var dutyDef = S.duties.find(x => x.code === key1);
+            if (dutyDef) {
+                S.dutyAssign.push({ day: day, period: period, code: key1, name: dutyDef.name, teacher: newTeacher, fromRoom: "" });
+            }
+        }
+    }
+
+    save();
+    toggleModal('editModal', false);
+    renderResults(); // Odśwież podgląd i pliki
+}
+
 function buildLessonTable(lessons){
   var html = '<table><thead><tr><th class="period">' + t('thLesson') + '</th>';
   for (var d = 1; d <= S.frames.days; d++) html += '<th>' + i18n[currentLang].dayShort[d-1] + '</th>';
@@ -1119,7 +1301,8 @@ function buildLessonTable(lessons){
       if (!cell.length){ html += '<td class="empty"></td>'; continue; }
       html += '<td>';
       cell.forEach(function(l){
-        html += '<div class="lesson"><div class="subject">' + esc(l.subject) + '</div>';
+        html += `<div class="lesson" onclick="openEditModal('lesson', ${l.day}, ${l.period}, '${esc(l.className)}', '${esc(l.subject)}')">`;
+        html += '<div class="subject">' + esc(l.subject) + '</div>';
         html += '<div class="info"><span class="cls">' + esc(l.className) + '</span> <span>' + esc(l.teacher) + '</span></div>';
         if (l.room) html += '<div class="room">' + esc(l.room) + '</div>';
         html += '</div>';
@@ -1142,14 +1325,31 @@ function buildDutyTable(assignments, viewMode){
     for (var d4 = 1; d4 <= S.frames.days; d4++){
       if (p > maxPeriodsForDay(d4)){ html += '<td class="out-of-range">—</td>'; continue; }
       var cell = assignments.filter(function(a){ return a.day === d4 && a.period === p; });
-      if (!cell.length){ html += '<td class="empty"></td>'; continue; }
+      
+      var definedDuties = S.duties.filter(function(duty){
+          var days = parseRange(duty.days) || [1,2,3,4,5];
+          var periods = parseRange(duty.periods) || [1,2,3,4,5,6,7,8];
+          return days.includes(d4) && periods.includes(p);
+      });
+      
+      if (!cell.length && !definedDuties.length){ html += '<td class="empty"></td>'; continue; }
+      
+      html += '<td>';
+      
       var grouped = {};
       cell.forEach(function(a){ if (!grouped[a.code]) grouped[a.code] = { code: a.code, name: a.name, teachers: [] }; grouped[a.code].teachers.push(a.teacher); });
-      html += '<td>';
+      definedDuties.forEach(function(duty){
+          if (!grouped[duty.code]) grouped[duty.code] = { code: duty.code, name: duty.name, teachers: [] };
+      });
+      
       Object.keys(grouped).forEach(function(k){
         var g = grouped[k];
-        html += '<div class="duty"><div class="point"><span class="code">' + esc(g.code) + '</span> ' + esc(g.name) + '</div>';
-        if (viewMode === 'all') html += '<div class="teachers">' + g.teachers.map(esc).join(', ') + '</div>';
+        html += `<div class="duty" onclick="openEditModal('duty', ${d4}, ${p}, '${esc(g.code)}', '')">`;
+        html += '<div class="point"><span class="code">' + esc(g.code) + '</span> ' + esc(g.name) + '</div>';
+        if (viewMode === 'all') {
+            var tNames = g.teachers.length ? g.teachers.map(esc).join(', ') : '<span style="color:#f87171">Brak obsady</span>';
+            html += '<div class="teachers">' + tNames + '</div>';
+        }
         html += '</div>';
       });
       html += '</td>';
@@ -1161,7 +1361,7 @@ function buildDutyTable(assignments, viewMode){
 
 var TC_HEADER_HTML = '<div class="tc-header" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;margin-bottom:20px;border-bottom:2px solid #e2e8f0"><div style="display:flex;flex-direction:column"><div style="display:flex;align-items:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5B041" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:10px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span style="font-size:1.6rem;font-weight:900;color:#0B192C;letter-spacing:-.5px;line-height:1">Teach<span style="color:#F5B041">Crate</span></span></div><span style="font-size:.75rem;color:#64748b;font-weight:800;margin-top:4px;margin-left:38px;text-transform:uppercase;letter-spacing:1px">Digital Tools for Inspired Teaching</span></div><div><a href="https://teachcrate.com" target="_blank" style="font-size:.9rem;color:#0B192C;text-decoration:none;font-weight:800;border-bottom:2px solid #F5B041;padding-bottom:2px">teachcrate.com</a></div></div>';
 
-var TT_CSS = '.tt-wrap{font-family:"Nunito",sans-serif;color:#2C3E50}.tt-wrap .page{margin-bottom:24px}.tt-wrap .page:last-child{margin-bottom:0}.tt-wrap h1{font-size:1.3rem;margin:0 0 4px;color:#0B192C;font-weight:900}.tt-wrap .meta{color:#64748b;margin-bottom:14px;font-size:.85rem;font-weight:700}.tt-wrap table{width:100%;border-collapse:collapse;font-size:.85rem}.tt-wrap th{background:#F1F5F9;padding:10px;text-align:center;font-weight:800;color:#0B192C;border:1px solid #E2E8F0}.tt-wrap td{border:1px solid #E2E8F0;padding:6px;vertical-align:top}.tt-wrap .period{background:#F8FAFC;text-align:center;padding:10px;font-weight:800;color:#0B192C;width:80px}.tt-wrap .period-num{font-size:.9rem}.tt-wrap .period-time{display:block;font-size:.75rem;color:#64748b;font-weight:600;margin-top:4px}.tt-wrap .lesson{background:#FFFBEB;border-left:4px solid #F5B041;border-radius:6px;padding:8px}.tt-wrap .lesson .subject{font-weight:900;color:#0B192C;font-size:.9rem;line-height:1.2}.tt-wrap .lesson .info{color:#0B192C;font-size:.8rem;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-weight:700}.tt-wrap .lesson .cls{background:#0B192C;color:#fff;padding:2px 6px;border-radius:4px;font-weight:800;font-size:.75rem}.tt-wrap .lesson .room{display:inline-block;background:#fff;color:#0B192C;padding:2px 6px;border-radius:4px;font-size:.75rem;margin-top:4px;font-weight:800;border:1px solid #E2E8F0}.tt-wrap .duty{background:#F0FDF4;border-left:4px solid #22C55E;border-radius:6px;padding:8px;margin-bottom:4px}.tt-wrap .duty .point{font-weight:900;color:#166534;font-size:.85rem}.tt-wrap .duty .code{display:inline-block;background:#166534;color:#fff;padding:0 5px;border-radius:3px;font-size:.7rem;font-weight:800;margin-right:4px}.tt-wrap .duty .teachers{color:#14532D;font-size:.8rem;margin-top:2px;font-weight:700}.tt-wrap .empty{background:#F8FAFC}.tt-wrap .out-of-range{background:#F8FAFC;opacity:.3;text-align:center;color:#cbd5e1}@media print{.tt-wrap{padding:0}.tt-wrap .page{page-break-after:always}.tt-wrap .page:last-child{page-break-after:auto}body{margin:0;padding:0}}';
+var TT_CSS = '.tt-wrap{font-family:"Nunito",sans-serif;color:#2C3E50}.tt-wrap .page{margin-bottom:24px}.tt-wrap .page:last-child{margin-bottom:0}.tt-wrap h1{font-size:1.3rem;margin:0 0 4px;color:#0B192C;font-weight:900}.tt-wrap .meta{color:#64748b;margin-bottom:14px;font-size:.85rem;font-weight:700}.tt-wrap table{width:100%;border-collapse:collapse;font-size:.85rem}.tt-wrap th{background:#F1F5F9;padding:10px;text-align:center;font-weight:800;color:#0B192C;border:1px solid #E2E8F0}.tt-wrap td{border:1px solid #E2E8F0;padding:6px;vertical-align:top}.tt-wrap .period{background:#F8FAFC;text-align:center;padding:10px;font-weight:800;color:#0B192C;width:80px}.tt-wrap .period-num{font-size:.9rem}.tt-wrap .period-time{display:block;font-size:.75rem;color:#64748b;font-weight:600;margin-top:4px}.tt-wrap .lesson{background:#FFFBEB;border-left:4px solid #F5B041;border-radius:6px;padding:8px;cursor:pointer;transition:0.1s}.tt-wrap .lesson:hover{box-shadow:0 0 0 2px #F5B041}.tt-wrap .lesson .subject{font-weight:900;color:#0B192C;font-size:.9rem;line-height:1.2}.tt-wrap .lesson .info{color:#0B192C;font-size:.8rem;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-weight:700}.tt-wrap .lesson .cls{background:#0B192C;color:#fff;padding:2px 6px;border-radius:4px;font-weight:800;font-size:.75rem}.tt-wrap .lesson .room{display:inline-block;background:#fff;color:#0B192C;padding:2px 6px;border-radius:4px;font-size:.75rem;margin-top:4px;font-weight:800;border:1px solid #E2E8F0}.tt-wrap .duty{background:#F0FDF4;border-left:4px solid #22C55E;border-radius:6px;padding:8px;margin-bottom:4px;cursor:pointer;transition:0.1s}.tt-wrap .duty:hover{box-shadow:0 0 0 2px #22C55E}.tt-wrap .duty .point{font-weight:900;color:#166534;font-size:.85rem}.tt-wrap .duty .code{display:inline-block;background:#166534;color:#fff;padding:0 5px;border-radius:3px;font-size:.7rem;font-weight:800;margin-right:4px}.tt-wrap .duty .teachers{color:#14532D;font-size:.8rem;margin-top:2px;font-weight:700}.tt-wrap .empty{background:#F8FAFC}.tt-wrap .out-of-range{background:#F8FAFC;opacity:.3;text-align:center;color:#cbd5e1}@media print{.tt-wrap{padding:0}.tt-wrap .page{page-break-after:always}.tt-wrap .page:last-child{page-break-after:auto}body{margin:0;padding:0}}';
 
 function wrapHTMLPage(title, content){
   return '<!DOCTYPE html><html lang="' + currentLang + '"><head><meta charset="UTF-8"><title>' + esc(title) + '</title>'
